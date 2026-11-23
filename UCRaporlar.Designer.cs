@@ -45,6 +45,7 @@
             btnFaaliyetKoyDestek = new Button();
             btnFaaliyetDestek = new Button();
             btnButceDestek = new Button();
+            btnDetayliProgram = new Button();
             SuspendLayout();
             // 
             // button1
@@ -284,11 +285,26 @@
             btnButceDestek.TextImageRelation = TextImageRelation.ImageAboveText;
             btnButceDestek.UseVisualStyleBackColor = false;
             btnButceDestek.Click += btnButceDestek_Click;
-            // 
+            //
+            // btnDetayliProgram
+            //
+            btnDetayliProgram.BackColor = Color.LightSkyBlue;
+            btnDetayliProgram.Image = YatirimTakip.Properties.Resources.icons8_planning_64;
+            btnDetayliProgram.Location = new Point(26, 734);
+            btnDetayliProgram.Margin = new Padding(2);
+            btnDetayliProgram.Name = "btnDetayliProgram";
+            btnDetayliProgram.Size = new Size(125, 110);
+            btnDetayliProgram.TabIndex = 20;
+            btnDetayliProgram.Text = "Detaylı Program Raporu";
+            btnDetayliProgram.TextImageRelation = TextImageRelation.ImageAboveText;
+            btnDetayliProgram.UseVisualStyleBackColor = false;
+            btnDetayliProgram.Click += btnDetayliProgram_Click;
+            //
             // UCRaporlar
-            // 
+            //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            Controls.Add(btnDetayliProgram);
             Controls.Add(btnFaaliyetKoyDestek);
             Controls.Add(btnFaaliyetDestek);
             Controls.Add(btnButceDestek);
@@ -332,5 +348,6 @@
         private Button btnFaaliyetKoyDestek;
         private Button btnFaaliyetDestek;
         private Button btnButceDestek;
+        private Button btnDetayliProgram;
     }
 }

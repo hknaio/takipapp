@@ -51,6 +51,8 @@ namespace WinFormsApp1
                     btnFaaliyetKoyDestek.Location = button2.Location;
                 }
             }
+
+            btnDetayliProgram.Visible = _user.Role == "Admin" || _user.Role == "Rapor" || _user.Role == "Yonetim";
         }
 
         private void button3_Click(object sender, EventArgs e)
@@ -198,6 +200,15 @@ namespace WinFormsApp1
             using (FaaliyetRaporuDestek yeniProje = new())
             {
                 yeniProje.ShowDialog();
+                this.OnLoad(e);
+            }
+        }
+
+        private void btnDetayliProgram_Click(object sender, EventArgs e)
+        {
+            using (DetayliProgramRaporu detayliProgram = new())
+            {
+                detayliProgram.ShowDialog();
                 this.OnLoad(e);
             }
         }
