@@ -1,5 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
+using System.Text.RegularExpressions;
 using WinFormsApp1.Data;
 using WinFormsApp1.Models;
 using YatirimTakip.Helpers;
@@ -8,13 +10,16 @@ namespace WinFormsApp1
 {
     /// <summary>
     /// 2026 Yatırım Programı Excel'indeki "İLÇE BAZLI" sekmesinin uygulama karşılığı.
-    /// Seçilen yıl + müdürlük + ilçe için; satırlar imalat, sütunlar ProjeDurumu.
+    /// Seçilen yıl + müdürlük + ilçe + program (kaynak) için; satırlar imalat.
+    /// Sütunlar: İş Miktarı, Uygulama, ProjeDurumu adetleri.
     /// Diğer sütunlar (program adedi, ödenek, yaklaşık maliyet, sözleşme bedeli, harcama...) sonraki aşamada eklenecek.
     /// </summary>
     public partial class DetayliProgramRaporu : Form
     {
+        private const string Hepsi = "Hepsi";
+
         // Ekranda görünen ad -> o müdürlüğe ait Birim / Imalat.Mudurluk değerleri
-        // ("Destek ve Kültür" mevcut raporlarda olduğu gibi iki birimi birlikte kapsar)
+        // ("Destek ve Kültür" mevcut raporlardaki gibi iki birimi birlikte kapsar)
         private static readonly Dictionary<string, string[]> Mudurlukler = new()
         {
             ["Yol ve Ulaşım Hizmetleri"] = new[] { "Yol ve Ulaşım Hizmetleri" },
@@ -44,6 +49,19 @@ namespace WinFormsApp1
                     .Select(i => i.Adi)
                     .ToArray<object>();
                 cmbIlce.Items.AddRange(ilceler);
+
+                // Program (kaynak) listesi: veritabanında gerçekten kullanılan değerler
+                // (İl Özel İdaresi, KÖYDES, AFAD, İlbank vb.)
+                var kaynaklar = _dbContext.YatirimProgramis
+                    .AsNoTracking()
+                    .Where(p => p.Kaynak != null && p.Kaynak != "")
+                    .Select(p => p.Kaynak)
+                    .Distinct()
+                    .OrderBy(k => k)
+                    .ToArray<object>();
+                cmbKaynak.Items.Add(Hepsi);
+                cmbKaynak.Items.AddRange(kaynaklar);
+                cmbKaynak.SelectedIndex = 0;
 
                 cmbYil.SelectedItem = DateTime.Today.Year.ToString();
             }
@@ -79,10 +97,16 @@ namespace WinFormsApp1
                 return;
             }
 
-            LoadRapor(yil, mudurlukAdi, ilce);
+            if (cmbKaynak.SelectedItem is not string kaynak)
+            {
+                MessageBox.Show("Lütfen bir program (kaynak) seçin.", "Eksik Seçim", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            LoadRapor(yil, mudurlukAdi, ilce, kaynak);
         }
 
-        private void LoadRapor(int yil, string mudurlukAdi, string ilce)
+        private void LoadRapor(int yil, string mudurlukAdi, string ilce, string kaynak)
         {
             if (_dbContext == null)
             {
@@ -93,6 +117,7 @@ namespace WinFormsApp1
 
             try
             {
+                lblBilgi.Text = string.Empty;
                 string[] birimler = Mudurlukler[mudurlukAdi];
 
                 // Satırlar: müdürlüğe tanımlı imalatlar (tanımlanma sırasıyla)
@@ -105,20 +130,51 @@ namespace WinFormsApp1
                     .Select(x => x.Isim)
                     .ToList();
 
-                // Hücreler: imalat + proje durumu bazında program adedi
-                var sayimlar = _dbContext.YatirimProgramis
+                // Seçilen yıl / ilçe / müdürlük / program(kaynak) için tüm yatırım programı kayıtları.
+                // Durum: programın bağlı olduğu projenin durumu (projelendirilmemişse null)
+                var programlar = _dbContext.YatirimProgramis
                     .AsNoTracking()
                     .Where(p => p.Yil == yil
                         && p.Ilce == ilce
                         && birimler.Contains(p.Birim)
-                        && p.Proje != null)
-                    .Select(p => new { p.Imalat, p.Proje!.ProjeDurumu })
-                    .ToList()
-                    .GroupBy(p => (p.Imalat, p.ProjeDurumu))
-                    .ToDictionary(g => g.Key, g => g.Count());
+                        && (kaynak == Hepsi || p.Kaynak == kaynak))
+                    .Select(p => new
+                    {
+                        p.Imalat,
+                        p.Miktar,
+                        p.Uygulama,
+                        Durum = p.Proje != null ? (ProjeDurumu?)p.Proje.ProjeDurumu : null
+                    })
+                    .ToList();
+
+                int sayiOlmayanMiktar = 0;
+
+                var ozet = programlar
+                    .GroupBy(p => p.Imalat)
+                    .ToDictionary(g => g.Key, g =>
+                    {
+                        // İş Miktarı: yatırım programı tablosundaki Miktar (metin alanı olduğu için sayıya çevrilir)
+                        double miktar = 0;
+                        foreach (var p in g)
+                        {
+                            var (deger, guvenilir) = MiktarCoz(p.Miktar);
+                            miktar += deger;
+                            if (!guvenilir) sayiOlmayanMiktar++;
+                        }
+
+                        // Uygulama ve durum adetleri: yalnızca projelendirilmiş programlar
+                        var projeli = g.Where(p => p.Durum != null).ToList();
+
+                        return new
+                        {
+                            Miktar = miktar,
+                            Uygulama = projeli.Sum(p => p.Uygulama),
+                            Adetler = projeli.GroupBy(p => p.Durum!.Value).ToDictionary(x => x.Key, x => x.Count())
+                        };
+                    });
 
                 // Imalat tablosunda tanımı olmayan ama programda geçen imalatları da kaybetme
-                foreach (var imalat in sayimlar.Keys.Select(k => k.Imalat).Distinct())
+                foreach (var imalat in ozet.Keys)
                 {
                     if (!imalatlar.Contains(imalat))
                         imalatlar.Add(imalat);
@@ -130,6 +186,8 @@ namespace WinFormsApp1
                 dataGridView1.Columns.Clear();
 
                 dataGridView1.Columns.Add("Imalat", "İş Türü");
+                dataGridView1.Columns.Add("IsMiktari", "İş Miktarı");
+                dataGridView1.Columns.Add("Uygulama", "Uygulama");
                 foreach (var durum in durumlar)
                 {
                     dataGridView1.Columns.Add(durum.Key.ToString(), durum.Value);
@@ -137,7 +195,7 @@ namespace WinFormsApp1
 
                 for (int i = 1; i < dataGridView1.Columns.Count; i++)
                 {
-                    dataGridView1.Columns[i].DefaultCellStyle.Format = "N0";
+                    dataGridView1.Columns[i].DefaultCellStyle.Format = i <= 2 ? "N2" : "N0";
                     dataGridView1.Columns[i].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                 }
 
@@ -150,12 +208,26 @@ namespace WinFormsApp1
 
                 foreach (var imalat in imalatlar)
                 {
-                    var satir = new object[durumlar.Count + 1];
+                    var satir = new object[durumlar.Count + 3];
                     satir[0] = imalat;
 
-                    for (int i = 0; i < durumlar.Count; i++)
+                    if (ozet.TryGetValue(imalat, out var o))
                     {
-                        satir[i + 1] = sayimlar.TryGetValue((imalat, durumlar[i].Key), out int adet) ? adet : 0;
+                        satir[1] = o.Miktar;
+                        satir[2] = o.Uygulama;
+                        for (int i = 0; i < durumlar.Count; i++)
+                        {
+                            satir[i + 3] = o.Adetler.TryGetValue(durumlar[i].Key, out int adet) ? adet : 0;
+                        }
+                    }
+                    else
+                    {
+                        satir[1] = 0d;
+                        satir[2] = 0d;
+                        for (int i = 0; i < durumlar.Count; i++)
+                        {
+                            satir[i + 3] = 0;
+                        }
                     }
 
                     dataGridView1.Rows.Add(satir);
@@ -163,7 +235,13 @@ namespace WinFormsApp1
 
                 new ExceleAktar().AddTotalRowGeneric(dataGridView1);
 
-                Text = $"Detaylı Program Raporu - {mudurlukAdi} - {ilce} - {yil}";
+                if (sayiOlmayanMiktar > 0)
+                {
+                    lblBilgi.Text = $"Dikkat: {sayiOlmayanMiktar} program kaydının Miktar alanı net bir sayı değil " +
+                                    "(metin veya birden fazla sayı içeriyor); İş Miktarı eksik veya yaklaşık olabilir.";
+                }
+
+                Text = $"Detaylı Program Raporu - {mudurlukAdi} - {ilce} - {kaynak} - {yil}";
             }
             catch (SqlException)
             {
@@ -175,6 +253,35 @@ namespace WinFormsApp1
                 MessageBox.Show("Rapor hazırlanırken bir sorun oluştu. Lütfen tekrar deneyin; sorun sürerse sistem yöneticisine bildirin.",
                     "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+        }
+
+        /// <summary>
+        /// YatirimProgrami.Miktar serbest metin olduğundan ("2,5", "1.250", "3 km" gibi)
+        /// içindeki ilk sayıyı Türkçe biçimle (nokta binlik, virgül ondalık) okur.
+        /// Güvenilir = metin boş ya da tam olarak tek bir sayı içeriyor.
+        /// </summary>
+        private static (double Deger, bool Guvenilir) MiktarCoz(string? metin)
+        {
+            if (string.IsNullOrWhiteSpace(metin))
+                return (0, true);
+
+            var eslesmeler = Regex.Matches(metin, @"\d[\d.,]*");
+            if (eslesmeler.Count == 0)
+                return (0, false);
+
+            string s = eslesmeler[0].Value.TrimEnd('.', ',');
+            bool nokta = s.Contains('.');
+            bool virgul = s.Contains(',');
+
+            if (nokta && virgul)
+                s = s.Replace(".", "").Replace(",", ".");
+            else if (virgul)
+                s = s.Replace(",", ".");
+            else if (nokta && Regex.IsMatch(s, @"^\d{1,3}(\.\d{3})+$"))
+                s = s.Replace(".", "");
+
+            bool ok = double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double deger);
+            return (ok ? deger : 0, ok && eslesmeler.Count == 1);
         }
 
         private void btnExcel_Click(object sender, EventArgs e)

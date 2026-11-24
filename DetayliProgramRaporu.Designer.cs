@@ -37,6 +37,9 @@ namespace WinFormsApp1
             cmbMudurluk = new ComboBox();
             lblIlce = new Label();
             cmbIlce = new ComboBox();
+            lblKaynak = new Label();
+            cmbKaynak = new ComboBox();
+            lblBilgi = new Label();
             btnGetir = new Button();
             btnExcel = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
@@ -75,7 +78,7 @@ namespace WinFormsApp1
             dataGridView1.RowHeadersVisible = false;
             dataGridView1.RowHeadersWidth = 62;
             dataGridView1.SelectionMode = DataGridViewSelectionMode.CellSelect;
-            dataGridView1.Size = new Size(1020, 486);
+            dataGridView1.Size = new Size(1020, 468);
             dataGridView1.TabIndex = 6;
             //
             // lblYil
@@ -136,24 +139,52 @@ namespace WinFormsApp1
             cmbIlce.Size = new Size(160, 23);
             cmbIlce.TabIndex = 2;
             //
+            // lblKaynak
+            //
+            lblKaynak.AutoSize = true;
+            lblKaynak.Location = new Point(557, 9);
+            lblKaynak.Name = "lblKaynak";
+            lblKaynak.Size = new Size(47, 15);
+            lblKaynak.TabIndex = 10;
+            lblKaynak.Text = "Program";
+            //
+            // cmbKaynak
+            //
+            cmbKaynak.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbKaynak.FormattingEnabled = true;
+            cmbKaynak.Location = new Point(557, 30);
+            cmbKaynak.Margin = new Padding(2);
+            cmbKaynak.Name = "cmbKaynak";
+            cmbKaynak.Size = new Size(150, 23);
+            cmbKaynak.TabIndex = 3;
+            //
+            // lblBilgi
+            //
+            lblBilgi.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            lblBilgi.ForeColor = Color.DarkRed;
+            lblBilgi.Location = new Point(19, 542);
+            lblBilgi.Name = "lblBilgi";
+            lblBilgi.Size = new Size(1020, 18);
+            lblBilgi.TabIndex = 11;
+            //
             // btnGetir
             //
-            btnGetir.Location = new Point(560, 28);
+            btnGetir.Location = new Point(725, 28);
             btnGetir.Margin = new Padding(2);
             btnGetir.Name = "btnGetir";
             btnGetir.Size = new Size(125, 25);
-            btnGetir.TabIndex = 3;
+            btnGetir.TabIndex = 4;
             btnGetir.Text = "Rapor Getir";
             btnGetir.UseVisualStyleBackColor = true;
             btnGetir.Click += btnGetir_Click;
             //
             // btnExcel
             //
-            btnExcel.Location = new Point(700, 28);
+            btnExcel.Location = new Point(865, 28);
             btnExcel.Margin = new Padding(2);
             btnExcel.Name = "btnExcel";
             btnExcel.Size = new Size(102, 25);
-            btnExcel.TabIndex = 4;
+            btnExcel.TabIndex = 5;
             btnExcel.Text = "Excele Aktar";
             btnExcel.UseVisualStyleBackColor = true;
             btnExcel.Click += btnExcel_Click;
@@ -163,6 +194,9 @@ namespace WinFormsApp1
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1058, 566);
+            Controls.Add(lblBilgi);
+            Controls.Add(cmbKaynak);
+            Controls.Add(lblKaynak);
             Controls.Add(btnExcel);
             Controls.Add(btnGetir);
             Controls.Add(cmbIlce);
@@ -192,6 +226,9 @@ namespace WinFormsApp1
         private ComboBox cmbMudurluk;
         private Label lblIlce;
         private ComboBox cmbIlce;
+        private Label lblKaynak;
+        private ComboBox cmbKaynak;
+        private Label lblBilgi;
         private Button btnGetir;
         private Button btnExcel;
     }
