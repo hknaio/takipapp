@@ -18,6 +18,7 @@ namespace WinFormsApp1
     public partial class DetayliProgramRaporu : Form
     {
         private const string Hepsi = "Hepsi";
+        private const string Puremanet = "Püremanet";
 
         // Ekranda görünen ad -> o müdürlüğe ait Birim / Imalat.Mudurluk değerleri
         // ("Destek ve Kültür" mevcut raporlardaki gibi iki birimi birlikte kapsar)
@@ -61,6 +62,7 @@ namespace WinFormsApp1
                     .OrderBy(k => k)
                     .ToArray<object>();
                 cmbKaynak.Items.Add(Hepsi);
+                cmbKaynak.Items.Add(Puremanet);
                 cmbKaynak.Items.AddRange(kaynaklar);
                 cmbKaynak.SelectedIndex = 0;
 
@@ -141,6 +143,7 @@ namespace WinFormsApp1
                         && (kaynak == Hepsi || p.Kaynak == kaynak))
                     .Select(p => new
                     {
+                        p.ID,
                         p.Imalat,
                         p.Miktar,
                         p.Uygulama,
@@ -170,6 +173,33 @@ namespace WinFormsApp1
                     })
                     .ToDictionary(pr => pr.ID);
 
+                // Asfalt döküm kayıtları (program bazında; seçilen yıldaki, bedeli 0 olmayan dökümler)
+                var dokumler = _dbContext.AsfaltDokums
+                    .AsNoTracking()
+                    .Where(d => d.DokumBedeli != 0
+                        && d.DokumTarihi.Year == yil
+                        && d.YatirimProgrami.Yil == yil
+                        && d.YatirimProgrami.Ilce == ilce
+                        && birimler.Contains(d.YatirimProgrami.Birim)
+                        && (kaynak == Hepsi || d.YatirimProgrami.Kaynak == kaynak))
+                    .Select(d => new { ProgramId = d.YatirimProgrami.ID, d.DokumMesafesi, d.DokumBedeli })
+                    .ToList()
+                    .GroupBy(d => d.ProgramId)
+                    .ToDictionary(g => g.Key, g => (Mesafe: g.Sum(x => x.DokumMesafesi), Bedel: g.Sum(x => x.DokumBedeli)));
+
+                // Püremanet (kendi imkânlarıyla yapılan işler): imalat bazında miktar ve tutar.
+                // Diğer raporlardaki gibi yalnızca "Hepsi" (veya "Püremanet") seçiliyken dahil edilir.
+                var puremanet = _dbContext.PurEmanets
+                    .AsNoTracking()
+                    .Where(p => (kaynak == Hepsi || kaynak == Puremanet)
+                        && p.Tarih.Year == yil
+                        && p.Ilce.Adi == ilce
+                        && birimler.Contains(p.Imalat.Mudurluk))
+                    .Select(p => new { Imalat = p.Imalat.Isim, p.Miktar, p.Tutar })
+                    .ToList()
+                    .GroupBy(p => p.Imalat)
+                    .ToDictionary(g => g.Key, g => (Miktar: g.Sum(x => x.Miktar), Tutar: g.Sum(x => x.Tutar)));
+
                 int sayiOlmayanMiktar = 0;
 
                 var ozet = programlar
@@ -185,14 +215,30 @@ namespace WinFormsApp1
                             if (!guvenilir) sayiOlmayanMiktar++;
                         }
 
-                        // Uygulama ve durum adetleri: yalnızca projelendirilmiş programlar
+                        // Durum adetleri: yalnızca projelendirilmiş programlar
                         var projeli = g.Where(p => p.Durum != null).ToList();
 
-                        // Projedeki payı = programın uygulaması / projedeki toplam uygulama
-                        // (örn. toplam 10, bu imalat 2 ise 0,2 x proje tutarı)
-                        double yaklasikMaliyet = 0, sozlesmeBedeli = 0, harcama = 0;
-                        foreach (var p in projeli)
+                        double uygulama = 0, yaklasikMaliyet = 0, sozlesmeBedeli = 0, harcama = 0;
+                        foreach (var p in g)
                         {
+                            dokumler.TryGetValue(p.ID, out var dokum);
+
+                            if (AsfaltMi(p.Imalat))
+                            {
+                                // Asfalt işlerinde gerçekleşen miktar ve bedel asfalt döküm kayıtlarından gelir.
+                                // 1. Kat, 2. Kat ve BSK'da projedeki uygulama sayılmaz (FaaliyetRaporu ile aynı kural);
+                                // Asfalt Bakım Onarım'da projedeki uygulamaya döküm mesafesi eklenir.
+                                double projeUygulama = p.Durum != null && !AsfaltKatMi(p.Imalat) ? p.Uygulama : 0;
+                                uygulama += projeUygulama + dokum.Mesafe;
+                                harcama += dokum.Bedel;
+                            }
+                            else if (p.Durum != null)
+                            {
+                                uygulama += p.Uygulama;
+                            }
+
+                            // Projedeki payı = programın uygulaması / projedeki toplam uygulama
+                            // (örn. toplam 10, bu imalat 2 ise 0,2 x proje tutarı)
                             if (p.ProjeId is int projeId
                                 && projeBilgi.TryGetValue(projeId, out var proje)
                                 && proje.ToplamUygulama > 0)
@@ -207,7 +253,7 @@ namespace WinFormsApp1
                         return new
                         {
                             Miktar = miktar,
-                            Uygulama = projeli.Sum(p => p.Uygulama),
+                            Uygulama = uygulama,
                             Adetler = projeli.GroupBy(p => p.Durum!.Value).ToDictionary(x => x.Key, x => x.Count()),
                             YaklasikMaliyet = yaklasikMaliyet,
                             SozlesmeBedeli = sozlesmeBedeli,
@@ -216,7 +262,7 @@ namespace WinFormsApp1
                     });
 
                 // Imalat tablosunda tanımı olmayan ama programda geçen imalatları da kaybetme
-                foreach (var imalat in ozet.Keys)
+                foreach (var imalat in ozet.Keys.Concat(puremanet.Keys))
                 {
                     if (!imalatlar.Contains(imalat))
                         imalatlar.Add(imalat);
@@ -282,6 +328,13 @@ namespace WinFormsApp1
                         satir[maliyetSutunu + 2] = 0d;
                     }
 
+                    // Püremanet: miktar uygulamaya, tutar harcamaya eklenir
+                    if (puremanet.TryGetValue(imalat, out var pur))
+                    {
+                        satir[2] = (double)satir[2] + pur.Miktar;
+                        satir[maliyetSutunu + 2] = (double)satir[maliyetSutunu + 2] + pur.Tutar;
+                    }
+
                     dataGridView1.Rows.Add(satir);
                 }
 
@@ -335,6 +388,14 @@ namespace WinFormsApp1
             bool ok = double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double deger);
             return (ok ? deger : 0, ok && eslesmeler.Count == 1);
         }
+
+        // Asfalt döküm kaydı tutulan imalatlar (FaaliyetRaporu / RprButce ile aynı isim eşleşmesi)
+        private static bool AsfaltMi(string imalat) =>
+            AsfaltKatMi(imalat) || imalat.Contains("Asfalt Bakım Onarım");
+
+        // Projedeki uygulaması sayılmayıp yalnızca döküm mesafesiyle raporlanan imalatlar
+        private static bool AsfaltKatMi(string imalat) =>
+            imalat.Contains("1.") || imalat.Contains("2.") || imalat.Contains("BSK");
 
         private void btnExcel_Click(object sender, EventArgs e)
         {
