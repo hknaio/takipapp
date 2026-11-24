@@ -11,8 +11,9 @@ namespace WinFormsApp1
     /// <summary>
     /// 2026 Yatırım Programı Excel'indeki "İLÇE BAZLI" sekmesinin uygulama karşılığı.
     /// Seçilen yıl + müdürlük + ilçe + program (kaynak) için; satırlar imalat.
-    /// Sütunlar: İş Miktarı, Uygulama, ProjeDurumu adetleri.
-    /// Diğer sütunlar (program adedi, ödenek, yaklaşık maliyet, sözleşme bedeli, harcama...) sonraki aşamada eklenecek.
+    /// Sütunlar: İş Miktarı, Uygulama, ProjeDurumu adetleri, Yaklaşık Maliyet, Sözleşme Bedeli, Harcama.
+    /// Maliyet/sözleşme/harcama projeden, imalatın projedeki uygulama payına göre dağıtılır.
+    /// Diğer sütunlar (program adedi, ödenek...) sonraki aşamada eklenecek.
     /// </summary>
     public partial class DetayliProgramRaporu : Form
     {
@@ -143,9 +144,31 @@ namespace WinFormsApp1
                         p.Imalat,
                         p.Miktar,
                         p.Uygulama,
-                        Durum = p.Proje != null ? (ProjeDurumu?)p.Proje.ProjeDurumu : null
+                        Durum = p.Proje != null ? (ProjeDurumu?)p.Proje.ProjeDurumu : null,
+                        ProjeId = p.Proje != null ? (int?)p.Proje.ID : null
                     })
                     .ToList();
+
+                // Maliyet/harcama dağıtımı için ilgili projelerin tutarları ve projedeki TÜM programların
+                // toplam uygulaması (filtreden bağımsız; oran projenin tamamına göre hesaplanır)
+                var projeIdleri = programlar
+                    .Where(p => p.ProjeId != null)
+                    .Select(p => p.ProjeId!.Value)
+                    .Distinct()
+                    .ToList();
+
+                var projeBilgi = _dbContext.Projes
+                    .AsNoTracking()
+                    .Where(pr => projeIdleri.Contains(pr.ID))
+                    .Select(pr => new
+                    {
+                        pr.ID,
+                        pr.YaklasikMaliyet,
+                        pr.SozlesmeBedeli,
+                        pr.HakedisToplamTahakkuk,
+                        ToplamUygulama = pr.Programis.Sum(x => x.Uygulama)
+                    })
+                    .ToDictionary(pr => pr.ID);
 
                 int sayiOlmayanMiktar = 0;
 
@@ -165,11 +188,30 @@ namespace WinFormsApp1
                         // Uygulama ve durum adetleri: yalnızca projelendirilmiş programlar
                         var projeli = g.Where(p => p.Durum != null).ToList();
 
+                        // Projedeki payı = programın uygulaması / projedeki toplam uygulama
+                        // (örn. toplam 10, bu imalat 2 ise 0,2 x proje tutarı)
+                        double yaklasikMaliyet = 0, sozlesmeBedeli = 0, harcama = 0;
+                        foreach (var p in projeli)
+                        {
+                            if (p.ProjeId is int projeId
+                                && projeBilgi.TryGetValue(projeId, out var proje)
+                                && proje.ToplamUygulama > 0)
+                            {
+                                double oran = p.Uygulama / proje.ToplamUygulama;
+                                yaklasikMaliyet += oran * proje.YaklasikMaliyet;
+                                sozlesmeBedeli += oran * proje.SozlesmeBedeli;
+                                harcama += oran * proje.HakedisToplamTahakkuk;
+                            }
+                        }
+
                         return new
                         {
                             Miktar = miktar,
                             Uygulama = projeli.Sum(p => p.Uygulama),
-                            Adetler = projeli.GroupBy(p => p.Durum!.Value).ToDictionary(x => x.Key, x => x.Count())
+                            Adetler = projeli.GroupBy(p => p.Durum!.Value).ToDictionary(x => x.Key, x => x.Count()),
+                            YaklasikMaliyet = yaklasikMaliyet,
+                            SozlesmeBedeli = sozlesmeBedeli,
+                            Harcama = harcama
                         };
                     });
 
@@ -192,10 +234,13 @@ namespace WinFormsApp1
                 {
                     dataGridView1.Columns.Add(durum.Key.ToString(), durum.Value);
                 }
+                dataGridView1.Columns.Add("YaklasikMaliyet", "Yaklaşık Maliyet");
+                dataGridView1.Columns.Add("SozlesmeBedeli", "Sözleşme Bedeli");
+                dataGridView1.Columns.Add("Harcama", "Harcama");
 
                 for (int i = 1; i < dataGridView1.Columns.Count; i++)
                 {
-                    dataGridView1.Columns[i].DefaultCellStyle.Format = i <= 2 ? "N2" : "N0";
+                    dataGridView1.Columns[i].DefaultCellStyle.Format = (i <= 2 || i >= 3 + durumlar.Count) ? "N2" : "N0";
                     dataGridView1.Columns[i].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                 }
 
@@ -208,7 +253,8 @@ namespace WinFormsApp1
 
                 foreach (var imalat in imalatlar)
                 {
-                    var satir = new object[durumlar.Count + 3];
+                    var satir = new object[durumlar.Count + 6];
+                    int maliyetSutunu = durumlar.Count + 3;
                     satir[0] = imalat;
 
                     if (ozet.TryGetValue(imalat, out var o))
@@ -219,6 +265,9 @@ namespace WinFormsApp1
                         {
                             satir[i + 3] = o.Adetler.TryGetValue(durumlar[i].Key, out int adet) ? adet : 0;
                         }
+                        satir[maliyetSutunu] = o.YaklasikMaliyet;
+                        satir[maliyetSutunu + 1] = o.SozlesmeBedeli;
+                        satir[maliyetSutunu + 2] = o.Harcama;
                     }
                     else
                     {
@@ -228,6 +277,9 @@ namespace WinFormsApp1
                         {
                             satir[i + 3] = 0;
                         }
+                        satir[maliyetSutunu] = 0d;
+                        satir[maliyetSutunu + 1] = 0d;
+                        satir[maliyetSutunu + 2] = 0d;
                     }
 
                     dataGridView1.Rows.Add(satir);
