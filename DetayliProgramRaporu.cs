@@ -68,7 +68,7 @@ namespace WinFormsApp1
 
                 cmbYil.SelectedItem = DateTime.Today.Year.ToString();
             }
-            catch (SqlException)
+            catch (SqlException ex) when (BaglantiHatasiMi(ex))
             {
                 MessageBox.Show("Veritabanına bağlanılamadı. Bağlantınızı kontrol edip raporu yeniden açın.",
                     "Bağlantı Sorunu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -121,12 +121,16 @@ namespace WinFormsApp1
             try
             {
                 lblBilgi.Text = string.Empty;
+                // Not: dizi.Contains(...) EF Core 8'de OPENJSON ... WITH olarak çevrilir ve eski SQL Server
+                // uyumluluk seviyelerinde hata verir; bu yüzden birimler tek tek karşılaştırılır (en fazla 2 birim).
                 string[] birimler = Mudurlukler[mudurlukAdi];
+                string b1 = birimler[0];
+                string b2 = birimler.Length > 1 ? birimler[1] : birimler[0];
 
                 // Satırlar: müdürlüğe tanımlı imalatlar (tanımlanma sırasıyla)
                 var imalatlar = _dbContext.Imalats
                     .AsNoTracking()
-                    .Where(i => birimler.Contains(i.Mudurluk))
+                    .Where(i => i.Mudurluk == b1 || i.Mudurluk == b2)
                     .GroupBy(i => i.Isim)
                     .Select(g => new { Isim = g.Key, Sira = g.Min(x => x.ID) })
                     .OrderBy(x => x.Sira)
@@ -139,7 +143,7 @@ namespace WinFormsApp1
                     .AsNoTracking()
                     .Where(p => p.Yil == yil
                         && p.Ilce == ilce
-                        && birimler.Contains(p.Birim)
+                        && (p.Birim == b1 || p.Birim == b2)
                         && (kaynak == Hepsi || p.Kaynak == kaynak))
                     .Select(p => new
                     {
@@ -154,15 +158,12 @@ namespace WinFormsApp1
 
                 // Maliyet/harcama dağıtımı için ilgili projelerin tutarları ve projedeki TÜM programların
                 // toplam uygulaması (filtreden bağımsız; oran projenin tamamına göre hesaplanır)
-                var projeIdleri = programlar
-                    .Where(p => p.ProjeId != null)
-                    .Select(p => p.ProjeId!.Value)
-                    .Distinct()
-                    .ToList();
-
                 var projeBilgi = _dbContext.Projes
                     .AsNoTracking()
-                    .Where(pr => projeIdleri.Contains(pr.ID))
+                    .Where(pr => pr.Programis.Any(x => x.Yil == yil
+                        && x.Ilce == ilce
+                        && (x.Birim == b1 || x.Birim == b2)
+                        && (kaynak == Hepsi || x.Kaynak == kaynak)))
                     .Select(pr => new
                     {
                         pr.ID,
@@ -180,7 +181,7 @@ namespace WinFormsApp1
                         && d.DokumTarihi.Year == yil
                         && d.YatirimProgrami.Yil == yil
                         && d.YatirimProgrami.Ilce == ilce
-                        && birimler.Contains(d.YatirimProgrami.Birim)
+                        && (d.YatirimProgrami.Birim == b1 || d.YatirimProgrami.Birim == b2)
                         && (kaynak == Hepsi || d.YatirimProgrami.Kaynak == kaynak))
                     .Select(d => new { ProgramId = d.YatirimProgrami.ID, d.DokumMesafesi, d.DokumBedeli })
                     .ToList()
@@ -194,7 +195,7 @@ namespace WinFormsApp1
                     .Where(p => (kaynak == Hepsi || kaynak == Puremanet)
                         && p.Tarih.Year == yil
                         && p.Ilce.Adi == ilce
-                        && birimler.Contains(p.Imalat.Mudurluk))
+                        && (p.Imalat.Mudurluk == b1 || p.Imalat.Mudurluk == b2))
                     .Select(p => new { Imalat = p.Imalat.Isim, p.Miktar, p.Tutar })
                     .ToList()
                     .GroupBy(p => p.Imalat)
@@ -348,7 +349,7 @@ namespace WinFormsApp1
 
                 Text = $"Detaylı Program Raporu - {mudurlukAdi} - {ilce} - {kaynak} - {yil}";
             }
-            catch (SqlException)
+            catch (SqlException ex) when (BaglantiHatasiMi(ex))
             {
                 MessageBox.Show("Veritabanına ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
                     "Bağlantı Sorunu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -388,6 +389,11 @@ namespace WinFormsApp1
             bool ok = double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double deger);
             return (ok ? deger : 0, ok && eslesmeler.Count == 1);
         }
+
+        // Yalnızca gerçek bağlantı/oturum sorunları "bağlantı" mesajıyla gösterilir;
+        // sorgu hataları gibi diğer SQL hataları genel uyarıya düşer (yanıltıcı mesaj vermemek için).
+        private static bool BaglantiHatasiMi(SqlException ex) =>
+            ex.Number is -2 or -1 or 2 or 53 or 233 or 258 or 4060 or 18456;
 
         // Asfalt döküm kaydı tutulan imalatlar (FaaliyetRaporu / RprButce ile aynı isim eşleşmesi)
         private static bool AsfaltMi(string imalat) =>
