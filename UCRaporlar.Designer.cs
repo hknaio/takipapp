@@ -290,7 +290,7 @@
             //
             btnDetayliProgram.BackColor = Color.LightSkyBlue;
             btnDetayliProgram.Image = YatirimTakip.Properties.Resources.icons8_planning_64;
-            btnDetayliProgram.Location = new Point(26, 734);
+            btnDetayliProgram.Location = new Point(516, 26);
             btnDetayliProgram.Margin = new Padding(2);
             btnDetayliProgram.Name = "btnDetayliProgram";
             btnDetayliProgram.Size = new Size(125, 110);
