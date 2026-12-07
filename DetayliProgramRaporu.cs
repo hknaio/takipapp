@@ -19,6 +19,7 @@ namespace WinFormsApp1
     {
         private const string Hepsi = "Hepsi";
         private const string Puremanet = "Püremanet";
+        private const string TumIlceler = "Tümü";
 
         // Ekranda görünen ad -> o müdürlüğe ait Birim / Imalat.Mudurluk değerleri
         // ("Destek ve Kültür" mevcut raporlardaki gibi iki birimi birlikte kapsar)
@@ -50,6 +51,7 @@ namespace WinFormsApp1
                     .OrderBy(i => i.Adi)
                     .Select(i => i.Adi)
                     .ToArray<object>();
+                cmbIlce.Items.Add(TumIlceler);
                 cmbIlce.Items.AddRange(ilceler);
 
                 // Program (kaynak) listesi: veritabanında gerçekten kullanılan değerler
@@ -127,6 +129,9 @@ namespace WinFormsApp1
                 string b1 = birimler[0];
                 string b2 = birimler.Length > 1 ? birimler[1] : birimler[0];
 
+                // "Tümü": ilçe filtresi uygulanmaz, şehrin tamamı getirilir
+                bool tumIlceler = ilce == TumIlceler;
+
                 // Satırlar: müdürlüğe tanımlı imalatlar (tanımlanma sırasıyla)
                 var imalatlar = _dbContext.Imalats
                     .AsNoTracking()
@@ -142,7 +147,7 @@ namespace WinFormsApp1
                 var programlar = _dbContext.YatirimProgramis
                     .AsNoTracking()
                     .Where(p => p.Yil == yil
-                        && p.Ilce == ilce
+                        && (tumIlceler || p.Ilce == ilce)
                         && (p.Birim == b1 || p.Birim == b2)
                         && (kaynak == Hepsi || p.Kaynak == kaynak))
                     .Select(p => new
@@ -161,7 +166,7 @@ namespace WinFormsApp1
                 var projeBilgi = _dbContext.Projes
                     .AsNoTracking()
                     .Where(pr => pr.Programis.Any(x => x.Yil == yil
-                        && x.Ilce == ilce
+                        && (tumIlceler || x.Ilce == ilce)
                         && (x.Birim == b1 || x.Birim == b2)
                         && (kaynak == Hepsi || x.Kaynak == kaynak)))
                     .Select(pr => new
@@ -180,7 +185,7 @@ namespace WinFormsApp1
                     .Where(d => d.DokumBedeli != 0
                         && d.DokumTarihi.Year == yil
                         && d.YatirimProgrami.Yil == yil
-                        && d.YatirimProgrami.Ilce == ilce
+                        && (tumIlceler || d.YatirimProgrami.Ilce == ilce)
                         && (d.YatirimProgrami.Birim == b1 || d.YatirimProgrami.Birim == b2)
                         && (kaynak == Hepsi || d.YatirimProgrami.Kaynak == kaynak))
                     .Select(d => new { ProgramId = d.YatirimProgrami.ID, d.DokumMesafesi, d.DokumBedeli })
@@ -194,7 +199,7 @@ namespace WinFormsApp1
                     .AsNoTracking()
                     .Where(p => (kaynak == Hepsi || kaynak == Puremanet)
                         && p.Tarih.Year == yil
-                        && p.Ilce.Adi == ilce
+                        && (tumIlceler || p.Ilce.Adi == ilce)
                         && (p.Imalat.Mudurluk == b1 || p.Imalat.Mudurluk == b2))
                     .Select(p => new { Imalat = p.Imalat.Isim, p.Miktar, p.Tutar })
                     .ToList()
