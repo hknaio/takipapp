@@ -5,8 +5,11 @@ namespace YatirimTakip.Helpers
 {
     internal class ExceleAktar
     {
-        public void DataGridViewToExcel(DataGridView dataGridView1)
+        // paraSutunlari: para birimi biçimi (₺) uygulanacak grid sütun adları; verilmezse yalnızca "Harcama"
+        public void DataGridViewToExcel(DataGridView dataGridView1, params string[] paraSutunlari)
         {
+            string[] paraBicimliSutunlar = paraSutunlari.Length > 0 ? paraSutunlari : new[] { "Harcama" };
+
             try
             {
                 using (SaveFileDialog saveDialog = new SaveFileDialog())
@@ -47,7 +50,7 @@ namespace YatirimTakip.Helpers
                                         }
 
                                         if (double.TryParse(cell.Value?.ToString(), out double numericValue)
-                                            && columnName.Equals("Harcama", StringComparison.OrdinalIgnoreCase))
+                                            && paraBicimliSutunlar.Contains(columnName, StringComparer.OrdinalIgnoreCase))
                                         {
                                             cell.Style.Numberformat.Format = "#,##0.00 ₺"; // Para birimi formatı
                                         }

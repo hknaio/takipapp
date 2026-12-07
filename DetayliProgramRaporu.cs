@@ -413,7 +413,8 @@ namespace WinFormsApp1
             }
 
             ExceleAktar exceleAktar = new();
-            exceleAktar.DataGridViewToExcel(dataGridView1);
+            // Yaklaşık Maliyet, Sözleşme Bedeli ve Harcama aynı para biçimiyle (₺) aktarılır
+            exceleAktar.DataGridViewToExcel(dataGridView1, "YaklasikMaliyet", "SozlesmeBedeli", "Harcama");
         }
 
         private void DetayliProgramRaporu_FormClosing(object sender, FormClosingEventArgs e)
