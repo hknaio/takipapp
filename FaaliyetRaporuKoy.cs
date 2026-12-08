@@ -213,7 +213,7 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                        p => p.DokumBedeli != 0 && p.DokumTarihi.Year == yil && (p.YatirimProgrami.Proje == null && p.YatirimProgrami.Imalat.Contains("BSK") || p.YatirimProgrami.Imalat.Contains("Asfalt Bakım Onarım"))
                             && p.YatirimProgrami.Ilce == ilce.Adi && p.YatirimProgrami.Yil == yil
                             && p.YatirimProgrami.Koy == koy
-                            && (cmbImalat.Text == "Hepsi") || p.YatirimProgrami.Imalat == cmbImalat.Text)
+                            && (cmbImalat.Text == "Hepsi" || p.YatirimProgrami.Imalat == cmbImalat.Text))
                        .Select(p => new FaaliyetRaporKoy
                        (
                            p.YatirimProgrami.Koy,
@@ -235,7 +235,7 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                             && p.YatirimProgrami.Ilce == ilce.Adi && p.YatirimProgrami.Yil == yil
                             && p.YatirimProgrami.Koy == koy
                             && p.YatirimProgrami.Kaynak == cmbKaynak.Text
-                            && (cmbImalat.Text == "Hepsi") || p.YatirimProgrami.Imalat == cmbImalat.Text)
+                            && (cmbImalat.Text == "Hepsi" || p.YatirimProgrami.Imalat == cmbImalat.Text))
                        .Select(p => new FaaliyetRaporKoy
                        (
                            p.YatirimProgrami.Koy,
