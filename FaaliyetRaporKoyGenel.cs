@@ -7,6 +7,7 @@ namespace WinFormsApp1
 {
     public partial class FaaliyetRaporuKoyGenel : Form
     {
+        private const string TumIlceler = "Tümü";
         private AppDbContext _dbContext;
         public FaaliyetRaporuKoyGenel()
         {
@@ -16,10 +17,11 @@ namespace WinFormsApp1
         private void FaaliyetRaporuKoyGenel_Load(object sender, EventArgs e)
         {
             _dbContext = new AppDbContext();
-            _dbContext.Ilces.Load();
-
             dataGridView1.Columns[5].DefaultCellStyle.Format = "N2";
-            cmbIlce.DataSource = _dbContext.Ilces.Local.ToBindingList();
+
+            // "Tümü": bütün ilçelerin kayıtları. Veritabanı kaydı değildir, yalnızca listeye eklenir.
+            List<Ilce> ilceList = [new Ilce { Adi = TumIlceler }, .. _dbContext.Ilces.AsNoTracking().ToList()];
+            cmbIlce.DataSource = ilceList;
             cmbIlce.DisplayMember = "Adi"; cmbIlce.Invalidate();
 
             List<Imalat> imalatsDb = new List<Imalat> { new Imalat { Isim = "Hepsi" } };
@@ -43,6 +45,7 @@ namespace WinFormsApp1
                     var yil = Convert.ToInt32(cmbYil.Text);
                     var ilce = (Ilce)cmbIlce.SelectedValue!;
                     var koy = cmbKoy.Text;
+                    bool tumIlceler = ilce.Adi == TumIlceler; // true ise ilçe filtresi uygulanmaz
 
                     List<PurEmanet> purEmanets = new();
                     List<Proje> projeler = new();
@@ -55,16 +58,16 @@ namespace WinFormsApp1
                       .Include(p => p.Koy)
                       .Include(p => p.Imalat)
                       .Where(p => p.Tarih.Year == yil
-                  && p.Ilce.Adi == ilce.Adi 
+                  && (tumIlceler || p.Ilce.Adi == ilce.Adi) 
                   && (cmbImalat.Text == "Hepsi" || p.Imalat.Isim == cmbImalat.Text)).ToList();
 
                             projeler = _dbContext.Projes
-                            .Include(p => p.Programis.Where(p => p.Yil == yil && p.Ilce == ilce.Adi) )
+                            .Include(p => p.Programis.Where(p => p.Yil == yil && (tumIlceler || p.Ilce == ilce.Adi)) )
                             .ToList();
 
                             foreach (var item in projeler)
                             {
-                                var list = item.Programis.Where(p => p.Yil == yil && p.Ilce == ilce.Adi
+                                var list = item.Programis.Where(p => p.Yil == yil && (tumIlceler || p.Ilce == ilce.Adi)
                                             && (cmbImalat.Text == "Hepsi" || p.Imalat == cmbImalat.Text))
                                     .Select(s => new FaaliyetRaporKoy
                                  (
@@ -86,13 +89,13 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                         {
                             projeler = _dbContext.Projes.AsNoTracking()
                             .Include(p => p.Programis.Where(p => p.Kaynak == cmbKaynak.Text                                                             
-                                                              && p.Yil == yil && p.Ilce == ilce.Adi
+                                                              && p.Yil == yil && (tumIlceler || p.Ilce == ilce.Adi)
                                                               ))
                             .ToList();
 
                             foreach (var item in projeler)
                             {
-                                var list = item.Programis.Where(p => p.Yil == yil && p.Ilce == ilce.Adi
+                                var list = item.Programis.Where(p => p.Yil == yil && (tumIlceler || p.Ilce == ilce.Adi)
                                                                   && p.Kaynak == cmbKaynak.Text
                                                                   && (cmbImalat.Text == "Hepsi" || p.Imalat == cmbImalat.Text))
                                     .Select(s => new FaaliyetRaporKoy
@@ -121,19 +124,19 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                        .Include(p => p.Koy)
                        .Include(p => p.Imalat)
                        .Where(p => p.Tarih.Year == yil
-                   && p.Ilce.Adi == ilce.Adi && p.Koy.Adi == cmbKoy.Text
+                   && (tumIlceler || p.Ilce.Adi == ilce.Adi) && p.Koy.Adi == cmbKoy.Text
                    && (cmbImalat.Text == "Hepsi" || p.Imalat.Isim == cmbImalat.Text)).ToList();
 
 
                             projeler = _dbContext.Projes
                             .Include(p => p.Programis.Where(p => p.Yil == yil 
-                                                              && p.Ilce == ilce.Adi
+                                                              && (tumIlceler || p.Ilce == ilce.Adi)
                                                               ))
                             .ToList();
 
                             foreach (var item in projeler)
                             {
-                                var list = item.Programis.Where(p => p.Yil == yil && p.Ilce == ilce.Adi
+                                var list = item.Programis.Where(p => p.Yil == yil && (tumIlceler || p.Ilce == ilce.Adi)
                                                                   && p.Koy.Contains(koy)
                                                                   && (cmbImalat.Text == "Hepsi" || p.Imalat == cmbImalat.Text))
                                     .Select(s => new FaaliyetRaporKoy
@@ -157,13 +160,13 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                             projeler = _dbContext.Projes.AsNoTracking()
                             .Include(p => p.Programis.Where(p => p.Kaynak == cmbKaynak.Text 
                                                               && p.Yil == yil
-                                                              && p.Ilce == ilce.Adi
+                                                              && (tumIlceler || p.Ilce == ilce.Adi)
                                                               ))
                             .ToList();
 
                             foreach (var item in projeler)
                             {
-                                var list = item.Programis.Where(p => p.Yil == yil && p.Ilce == ilce.Adi
+                                var list = item.Programis.Where(p => p.Yil == yil && (tumIlceler || p.Ilce == ilce.Adi)
                                 && (cmbImalat.Text == "Hepsi" || p.Imalat == cmbImalat.Text)
                                 && p.Koy.Contains(koy))
                                     .Select(s => new FaaliyetRaporKoy
@@ -208,7 +211,7 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                         {
                             var onarimVeBsk = _dbContext.AsfaltDokums.Include(p => p.YatirimProgrami).Where(
                        p => p.DokumBedeli != 0 && p.DokumTarihi.Year == yil && (p.YatirimProgrami.Proje == null && p.YatirimProgrami.Imalat.Contains("BSK") || p.YatirimProgrami.Imalat.Contains("Asfalt Bakım Onarım"))
-                            && p.YatirimProgrami.Ilce == ilce.Adi && p.YatirimProgrami.Yil == yil
+                            && (tumIlceler || p.YatirimProgrami.Ilce == ilce.Adi) && p.YatirimProgrami.Yil == yil
                             && p.YatirimProgrami.Koy == koy
                             && (cmbImalat.Text == "Hepsi") || p.YatirimProgrami.Imalat == cmbImalat.Text)
                        .Select(p => new FaaliyetRaporKoy
@@ -229,7 +232,7 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                         {
                             var onarimVeBsk = _dbContext.AsfaltDokums.Include(p => p.YatirimProgrami).Where(
                        p => p.DokumBedeli != 0 && p.DokumTarihi.Year == yil && (p.YatirimProgrami.Proje == null && p.YatirimProgrami.Imalat.Contains("BSK") || p.YatirimProgrami.Imalat.Contains("Asfalt Bakım Onarım"))
-                            && p.YatirimProgrami.Ilce == ilce.Adi && p.YatirimProgrami.Yil == yil
+                            && (tumIlceler || p.YatirimProgrami.Ilce == ilce.Adi) && p.YatirimProgrami.Yil == yil
                             && p.YatirimProgrami.Koy == koy
                             && p.YatirimProgrami.Kaynak == cmbKaynak.Text
                             && (cmbImalat.Text == "Hepsi") || p.YatirimProgrami.Imalat == cmbImalat.Text)
@@ -255,7 +258,7 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
 
                             var onarimVeBsk = _dbContext.AsfaltDokums.Include(p => p.YatirimProgrami).Where(
                             p => p.DokumBedeli != 0 && p.DokumTarihi.Year == yil && (p.YatirimProgrami.Proje == null && p.YatirimProgrami.Imalat.Contains("BSK") || p.YatirimProgrami.Imalat.Contains("Asfalt Bakım Onarım"))
-                                 && p.YatirimProgrami.Ilce == ilce.Adi && p.YatirimProgrami.Yil == yil
+                                 && (tumIlceler || p.YatirimProgrami.Ilce == ilce.Adi) && p.YatirimProgrami.Yil == yil
                                  && (cmbImalat.Text == "Hepsi" || p.YatirimProgrami.Imalat == cmbImalat.Text)
                                 )
                             .Select(p => new FaaliyetRaporKoy
@@ -277,7 +280,7 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
 
                             var onarimVeBsk = _dbContext.AsfaltDokums.Include(p => p.YatirimProgrami).Where(
                             p => p.DokumBedeli != 0 && p.DokumTarihi.Year == yil && (p.YatirimProgrami.Proje == null && p.YatirimProgrami.Imalat.Contains("BSK") || p.YatirimProgrami.Imalat.Contains("Asfalt Bakım Onarım"))
-                                 && p.YatirimProgrami.Ilce == ilce.Adi && p.YatirimProgrami.Yil == yil
+                                 && (tumIlceler || p.YatirimProgrami.Ilce == ilce.Adi) && p.YatirimProgrami.Yil == yil
                                  && p.YatirimProgrami.Kaynak == cmbKaynak.Text
                                  && (cmbImalat.Text == "Hepsi" || p.YatirimProgrami.Imalat == cmbImalat.Text)
                                 )
