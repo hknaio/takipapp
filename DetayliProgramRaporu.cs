@@ -33,6 +33,9 @@ namespace WinFormsApp1
 
         private AppDbContext? _dbContext;
 
+        // Son getirilen raporun seçimlerinden oluşan Excel dosya adı: yıl_müdürlük_ilçe_program
+        private string _dosyaAdi = string.Empty;
+
         public DetayliProgramRaporu()
         {
             InitializeComponent();
@@ -353,6 +356,7 @@ namespace WinFormsApp1
                 }
 
                 Text = $"Detaylı Program Raporu - {mudurlukAdi} - {ilce} - {kaynak} - {yil}";
+                _dosyaAdi = DosyaAdiOlustur(yil, mudurlukAdi, ilce, kaynak);
             }
             catch (SqlException ex) when (BaglantiHatasiMi(ex))
             {
@@ -395,6 +399,17 @@ namespace WinFormsApp1
             return (ok ? deger : 0, ok && eslesmeler.Count == 1);
         }
 
+        // Seçimleri "_" ile birleştirir; dosya adında geçersiz karakterleri (\ / : * ? " < > |) çıkarır
+        private static string DosyaAdiOlustur(params object[] secimler)
+        {
+            string ad = string.Join("_", secimler);
+            foreach (char gecersiz in Path.GetInvalidFileNameChars())
+            {
+                ad = ad.Replace(gecersiz.ToString(), string.Empty);
+            }
+            return ad;
+        }
+
         // Yalnızca gerçek bağlantı/oturum sorunları "bağlantı" mesajıyla gösterilir;
         // sorgu hataları gibi diğer SQL hataları genel uyarıya düşer (yanıltıcı mesaj vermemek için).
         private static bool BaglantiHatasiMi(SqlException ex) =>
@@ -419,7 +434,7 @@ namespace WinFormsApp1
 
             ExceleAktar exceleAktar = new();
             // Yaklaşık Maliyet, Sözleşme Bedeli ve Harcama aynı para biçimiyle (₺) aktarılır
-            exceleAktar.DataGridViewToExcel(dataGridView1, "YaklasikMaliyet", "SozlesmeBedeli", "Harcama");
+            exceleAktar.DataGridViewToExcel(dataGridView1, _dosyaAdi, "YaklasikMaliyet", "SozlesmeBedeli", "Harcama");
         }
 
         private void DetayliProgramRaporu_FormClosing(object sender, FormClosingEventArgs e)

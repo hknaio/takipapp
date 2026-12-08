@@ -6,7 +6,8 @@ namespace YatirimTakip.Helpers
     internal class ExceleAktar
     {
         // paraSutunlari: para birimi biçimi (₺) uygulanacak grid sütun adları; verilmezse yalnızca "Harcama"
-        public void DataGridViewToExcel(DataGridView dataGridView1, params string[] paraSutunlari)
+        // dosyaAdi: kaydet penceresinde önerilen dosya adı (uzantısız); boşsa pencere boş açılır
+        public void DataGridViewToExcel(DataGridView dataGridView1, string dosyaAdi = "", params string[] paraSutunlari)
         {
             string[] paraBicimliSutunlar = paraSutunlari.Length > 0 ? paraSutunlari : new[] { "Harcama" };
 
@@ -16,6 +17,11 @@ namespace YatirimTakip.Helpers
                 {
                     saveDialog.Filter = "Excel Dosyaları|*.xlsx";
                     saveDialog.Title = "Excel'e Aktar";
+
+                    if (!string.IsNullOrWhiteSpace(dosyaAdi))
+                    {
+                        saveDialog.FileName = dosyaAdi;
+                    }
 
                     if (saveDialog.ShowDialog() == DialogResult.OK)
                     {
