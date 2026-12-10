@@ -143,10 +143,12 @@ namespace WinFormsApp1
                 var imalatlar = _dbContext.Imalats
                     .AsNoTracking()
                     .Where(i => tumMudurlukler || i.Mudurluk == b1 || i.Mudurluk == b2)
-                    .GroupBy(i => i.Isim)
-                    .Select(g => new { Isim = g.Key, Sira = g.Min(x => x.ID) })
+                    .GroupBy(i => new { i.Mudurluk, i.Isim })
+                    .Select(g => new { g.Key.Mudurluk, g.Key.Isim, Sira = g.Min(x => x.ID) })
                     .OrderBy(x => x.Sira)
-                    .Select(x => x.Isim)
+                    .ToList()
+                    .Select(x => (Mud: MudurlukGoruntuAdi(x.Mudurluk), Imalat: x.Isim))
+                    .Distinct()
                     .ToList();
 
                 // Seçilen yıl / ilçe / müdürlük / program(kaynak) için tüm yatırım programı kayıtları.
@@ -160,6 +162,7 @@ namespace WinFormsApp1
                     .Select(p => new
                     {
                         p.ID,
+                        p.Birim,
                         p.Imalat,
                         p.Miktar,
                         p.Uygulama,
@@ -208,15 +211,15 @@ namespace WinFormsApp1
                         && p.Tarih.Year == yil
                         && (tumIlceler || p.Ilce.Adi == ilce)
                         && (tumMudurlukler || p.Imalat.Mudurluk == b1 || p.Imalat.Mudurluk == b2))
-                    .Select(p => new { Imalat = p.Imalat.Isim, p.Miktar, p.Tutar })
+                    .Select(p => new { Imalat = p.Imalat.Isim, p.Imalat.Mudurluk, p.Miktar, p.Tutar })
                     .ToList()
-                    .GroupBy(p => p.Imalat)
+                    .GroupBy(p => (Mud: MudurlukGoruntuAdi(p.Mudurluk), p.Imalat))
                     .ToDictionary(g => g.Key, g => (Miktar: g.Sum(x => x.Miktar), Tutar: g.Sum(x => x.Tutar)));
 
                 int sayiOlmayanMiktar = 0;
 
                 var ozet = programlar
-                    .GroupBy(p => p.Imalat)
+                    .GroupBy(p => (Mud: MudurlukGoruntuAdi(p.Birim), p.Imalat))
                     .ToDictionary(g => g.Key, g =>
                     {
                         // İş Miktarı: yatırım programı tablosundaki Miktar (metin alanı olduğu için sayıya çevrilir)
@@ -275,10 +278,10 @@ namespace WinFormsApp1
                     });
 
                 // Imalat tablosunda tanımı olmayan ama programda geçen imalatları da kaybetme
-                foreach (var imalat in ozet.Keys.Concat(puremanet.Keys))
+                foreach (var anahtar in ozet.Keys.Concat(puremanet.Keys))
                 {
-                    if (!imalatlar.Contains(imalat))
-                        imalatlar.Add(imalat);
+                    if (!imalatlar.Contains(anahtar))
+                        imalatlar.Add(anahtar);
                 }
 
                 var durumlar = EnumList.EnumKeyValue<ProjeDurumu>().ToList();
@@ -286,6 +289,7 @@ namespace WinFormsApp1
                 dataGridView1.Rows.Clear();
                 dataGridView1.Columns.Clear();
 
+                dataGridView1.Columns.Add("Mudurluk", "Müdürlük");
                 dataGridView1.Columns.Add("Imalat", "İş Türü");
                 dataGridView1.Columns.Add("IsMiktari", "İş Miktarı");
                 dataGridView1.Columns.Add("Uygulama", "Uygulama");
@@ -297,9 +301,10 @@ namespace WinFormsApp1
                 dataGridView1.Columns.Add("SozlesmeBedeli", "Sözleşme Bedeli");
                 dataGridView1.Columns.Add("Harcama", "Harcama");
 
-                for (int i = 1; i < dataGridView1.Columns.Count; i++)
+                // Sütunlar: 0 Müdürlük, 1 İş Türü, 2 İş Miktarı, 3 Uygulama, durumlar, maliyet/sözleşme/harcama
+                for (int i = 2; i < dataGridView1.Columns.Count; i++)
                 {
-                    dataGridView1.Columns[i].DefaultCellStyle.Format = (i <= 2 || i >= 3 + durumlar.Count) ? "N2" : "N0";
+                    dataGridView1.Columns[i].DefaultCellStyle.Format = (i <= 3 || i >= 4 + durumlar.Count) ? "N2" : "N0";
                     dataGridView1.Columns[i].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                 }
 
@@ -310,13 +315,14 @@ namespace WinFormsApp1
                     return;
                 }
 
-                foreach (var imalat in imalatlar)
+                foreach (var imalatAnahtari in imalatlar)
                 {
+                    // satir[0] = İş Türü ... (Müdürlük sütunu satır eklenirken başa konur)
                     var satir = new object[durumlar.Count + 6];
                     int maliyetSutunu = durumlar.Count + 3;
-                    satir[0] = imalat;
+                    satir[0] = imalatAnahtari.Imalat;
 
-                    if (ozet.TryGetValue(imalat, out var o))
+                    if (ozet.TryGetValue(imalatAnahtari, out var o))
                     {
                         satir[1] = o.Miktar;
                         satir[2] = o.Uygulama;
@@ -342,13 +348,13 @@ namespace WinFormsApp1
                     }
 
                     // Püremanet: miktar uygulamaya, tutar harcamaya eklenir
-                    if (puremanet.TryGetValue(imalat, out var pur))
+                    if (puremanet.TryGetValue(imalatAnahtari, out var pur))
                     {
                         satir[2] = (double)satir[2] + pur.Miktar;
                         satir[maliyetSutunu + 2] = (double)satir[maliyetSutunu + 2] + pur.Tutar;
                     }
 
-                    dataGridView1.Rows.Add(satir);
+                    dataGridView1.Rows.Add(new object[] { imalatAnahtari.Mud }.Concat(satir).ToArray());
                 }
 
                 new ExceleAktar().AddTotalRowGeneric(dataGridView1);
@@ -372,6 +378,16 @@ namespace WinFormsApp1
                 MessageBox.Show("Rapor hazırlanırken bir sorun oluştu. Lütfen tekrar deneyin; sorun sürerse sistem yöneticisine bildirin.",
                     "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+        }
+
+        // Birim / Imalat.Mudurluk değerini ekrandaki müdürlük adına çevirir
+        // (Destek Hizmetler ve Kültür ve Sosyal İşler -> "Destek ve Kültür"); tanımsızsa değeri aynen döner.
+        private static string MudurlukGoruntuAdi(string? birim)
+        {
+            if (string.IsNullOrWhiteSpace(birim)) return string.Empty;
+            foreach (var m in Mudurlukler)
+                if (m.Value.Contains(birim)) return m.Key;
+            return birim;
         }
 
         /// <summary>
