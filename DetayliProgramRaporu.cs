@@ -24,7 +24,7 @@ namespace WinFormsApp1
 
         // Ekranda görünen ad -> o müdürlüğe ait Birim / Imalat.Mudurluk değerleri
         // ("Destek ve Kültür" mevcut raporlardaki gibi iki birimi birlikte kapsar)
-        private static readonly Dictionary<string, string[]> Mudurlukler = new()
+        internal static readonly Dictionary<string, string[]> Mudurlukler = new()
         {
             ["Yol ve Ulaşım Hizmetleri"] = new[] { "Yol ve Ulaşım Hizmetleri" },
             ["Su ve Kanalizasyon Hizmetleri"] = new[] { "Su ve Kanalizasyon Hizmetleri" },
@@ -393,7 +393,7 @@ namespace WinFormsApp1
 
         // Birim / Imalat.Mudurluk değerini ekrandaki müdürlük adına çevirir
         // (Destek Hizmetler ve Kültür ve Sosyal İşler -> "Destek ve Kültür"); tanımsızsa değeri aynen döner.
-        private static string MudurlukGoruntuAdi(string? birim)
+        internal static string MudurlukGoruntuAdi(string? birim)
         {
             if (string.IsNullOrWhiteSpace(birim)) return string.Empty;
             foreach (var m in Mudurlukler)
@@ -431,7 +431,7 @@ namespace WinFormsApp1
         }
 
         // Seçimleri "_" ile birleştirir; dosya adında geçersiz karakterleri (\ / : * ? " < > |) çıkarır
-        private static string DosyaAdiOlustur(params object[] secimler)
+        internal static string DosyaAdiOlustur(params object[] secimler)
         {
             string ad = string.Join("_", secimler);
             foreach (char gecersiz in Path.GetInvalidFileNameChars())
@@ -443,15 +443,15 @@ namespace WinFormsApp1
 
         // Yalnızca gerçek bağlantı/oturum sorunları "bağlantı" mesajıyla gösterilir;
         // sorgu hataları gibi diğer SQL hataları genel uyarıya düşer (yanıltıcı mesaj vermemek için).
-        private static bool BaglantiHatasiMi(SqlException ex) =>
+        internal static bool BaglantiHatasiMi(SqlException ex) =>
             ex.Number is -2 or -1 or 2 or 53 or 233 or 258 or 4060 or 18456;
 
         // Asfalt döküm kaydı tutulan imalatlar (FaaliyetRaporu / RprButce ile aynı isim eşleşmesi)
-        private static bool AsfaltMi(string imalat) =>
+        internal static bool AsfaltMi(string imalat) =>
             AsfaltKatMi(imalat) || imalat.Contains("Asfalt Bakım Onarım");
 
         // Projedeki uygulaması sayılmayıp yalnızca döküm mesafesiyle raporlanan imalatlar
-        private static bool AsfaltKatMi(string imalat) =>
+        internal static bool AsfaltKatMi(string imalat) =>
             imalat.Contains("1.") || imalat.Contains("2.") || imalat.Contains("BSK");
 
         private void btnExcel_Click(object sender, EventArgs e)

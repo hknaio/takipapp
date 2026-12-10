@@ -46,6 +46,7 @@
             btnFaaliyetDestek = new Button();
             btnButceDestek = new Button();
             btnDetayliProgram = new Button();
+            btnIlceOdenek = new Button();
             SuspendLayout();
             // 
             // button1
@@ -300,10 +301,25 @@
             btnDetayliProgram.UseVisualStyleBackColor = false;
             btnDetayliProgram.Click += btnDetayliProgram_Click;
             //
+            // btnIlceOdenek
+            //
+            btnIlceOdenek.BackColor = Color.LightSkyBlue;
+            btnIlceOdenek.Image = YatirimTakip.Properties.Resources.icons8_turkish_lira_100;
+            btnIlceOdenek.Location = new Point(516, 286);
+            btnIlceOdenek.Margin = new Padding(2);
+            btnIlceOdenek.Name = "btnIlceOdenek";
+            btnIlceOdenek.Size = new Size(125, 110);
+            btnIlceOdenek.TabIndex = 21;
+            btnIlceOdenek.Text = "İlçe Ödenek Raporu";
+            btnIlceOdenek.TextImageRelation = TextImageRelation.ImageAboveText;
+            btnIlceOdenek.UseVisualStyleBackColor = false;
+            btnIlceOdenek.Click += btnIlceOdenek_Click;
+            //
             // UCRaporlar
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            Controls.Add(btnIlceOdenek);
             Controls.Add(btnDetayliProgram);
             Controls.Add(btnFaaliyetKoyDestek);
             Controls.Add(btnFaaliyetDestek);
@@ -349,5 +365,6 @@
         private Button btnFaaliyetDestek;
         private Button btnButceDestek;
         private Button btnDetayliProgram;
+        private Button btnIlceOdenek;
     }
 }

@@ -52,7 +52,7 @@ namespace WinFormsApp1
                 }
             }
 
-            btnDetayliProgram.Visible = _user.Role == "Admin" || _user.Role == "Rapor" || _user.Role == "Yonetim";
+            btnDetayliProgram.Visible = btnIlceOdenek.Visible = _user.Role == "Admin" || _user.Role == "Rapor" || _user.Role == "Yonetim";
         }
 
         private void button3_Click(object sender, EventArgs e)
@@ -200,6 +200,15 @@ namespace WinFormsApp1
             using (FaaliyetRaporuDestek yeniProje = new())
             {
                 yeniProje.ShowDialog();
+                this.OnLoad(e);
+            }
+        }
+
+        private void btnIlceOdenek_Click(object sender, EventArgs e)
+        {
+            using (IlceOdenekRaporu ilceOdenek = new())
+            {
+                ilceOdenek.ShowDialog();
                 this.OnLoad(e);
             }
         }
