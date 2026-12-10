@@ -284,6 +284,15 @@ namespace WinFormsApp1
                         imalatlar.Add(anahtar);
                 }
 
+                // İş Türü sütununda imalatın ölçü birimi parantez içinde gösterilir: "Asfalt (m)"
+                var imalatBirimleri = _dbContext.Imalats
+                    .AsNoTracking()
+                    .Select(i => new { i.Isim, i.Birim })
+                    .ToList()
+                    .Where(i => !string.IsNullOrWhiteSpace(i.Birim))
+                    .GroupBy(i => i.Isim)
+                    .ToDictionary(g => g.Key, g => g.First().Birim.Trim());
+
                 var durumlar = EnumList.EnumKeyValue<ProjeDurumu>().ToList();
 
                 dataGridView1.Rows.Clear();
@@ -320,7 +329,9 @@ namespace WinFormsApp1
                     // satir[0] = İş Türü ... (Müdürlük sütunu satır eklenirken başa konur)
                     var satir = new object[durumlar.Count + 6];
                     int maliyetSutunu = durumlar.Count + 3;
-                    satir[0] = imalatAnahtari.Imalat;
+                    satir[0] = imalatBirimleri.TryGetValue(imalatAnahtari.Imalat, out var olcuBirimi)
+                        ? $"{imalatAnahtari.Imalat} ({olcuBirimi})"
+                        : imalatAnahtari.Imalat;
 
                     if (ozet.TryGetValue(imalatAnahtari, out var o))
                     {
