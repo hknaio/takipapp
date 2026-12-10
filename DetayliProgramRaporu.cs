@@ -20,6 +20,7 @@ namespace WinFormsApp1
         private const string Hepsi = "Hepsi";
         private const string Puremanet = "Püremanet";
         private const string TumIlceler = "Tümü";
+        private const string TumMudurlukler = "Tümü";
 
         // Ekranda görünen ad -> o müdürlüğe ait Birim / Imalat.Mudurluk değerleri
         // ("Destek ve Kültür" mevcut raporlardaki gibi iki birimi birlikte kapsar)
@@ -47,6 +48,7 @@ namespace WinFormsApp1
             {
                 _dbContext = new AppDbContext();
 
+                cmbMudurluk.Items.Add(TumMudurlukler);
                 cmbMudurluk.Items.AddRange(Mudurlukler.Keys.ToArray<object>());
 
                 var ilceler = _dbContext.Ilces
@@ -128,7 +130,9 @@ namespace WinFormsApp1
                 lblBilgi.Text = string.Empty;
                 // Not: dizi.Contains(...) EF Core 8'de OPENJSON ... WITH olarak çevrilir ve eski SQL Server
                 // uyumluluk seviyelerinde hata verir; bu yüzden birimler tek tek karşılaştırılır (en fazla 2 birim).
-                string[] birimler = Mudurlukler[mudurlukAdi];
+                // "Tümü" seçilince müdürlük filtresi uygulanmaz (bütün müdürlüklerin imalat ve programları gelir).
+                bool tumMudurlukler = mudurlukAdi == TumMudurlukler;
+                string[] birimler = tumMudurlukler ? Mudurlukler.Values.First() : Mudurlukler[mudurlukAdi];
                 string b1 = birimler[0];
                 string b2 = birimler.Length > 1 ? birimler[1] : birimler[0];
 
@@ -138,7 +142,7 @@ namespace WinFormsApp1
                 // Satırlar: müdürlüğe tanımlı imalatlar (tanımlanma sırasıyla)
                 var imalatlar = _dbContext.Imalats
                     .AsNoTracking()
-                    .Where(i => i.Mudurluk == b1 || i.Mudurluk == b2)
+                    .Where(i => tumMudurlukler || i.Mudurluk == b1 || i.Mudurluk == b2)
                     .GroupBy(i => i.Isim)
                     .Select(g => new { Isim = g.Key, Sira = g.Min(x => x.ID) })
                     .OrderBy(x => x.Sira)
@@ -151,7 +155,7 @@ namespace WinFormsApp1
                     .AsNoTracking()
                     .Where(p => p.Yil == yil
                         && (tumIlceler || p.Ilce == ilce)
-                        && (p.Birim == b1 || p.Birim == b2)
+                        && (tumMudurlukler || p.Birim == b1 || p.Birim == b2)
                         && (kaynak == Hepsi || p.Kaynak == kaynak))
                     .Select(p => new
                     {
@@ -170,7 +174,7 @@ namespace WinFormsApp1
                     .AsNoTracking()
                     .Where(pr => pr.Programis.Any(x => x.Yil == yil
                         && (tumIlceler || x.Ilce == ilce)
-                        && (x.Birim == b1 || x.Birim == b2)
+                        && (tumMudurlukler || x.Birim == b1 || x.Birim == b2)
                         && (kaynak == Hepsi || x.Kaynak == kaynak)))
                     .Select(pr => new
                     {
@@ -189,7 +193,7 @@ namespace WinFormsApp1
                         && d.DokumTarihi.Year == yil
                         && d.YatirimProgrami.Yil == yil
                         && (tumIlceler || d.YatirimProgrami.Ilce == ilce)
-                        && (d.YatirimProgrami.Birim == b1 || d.YatirimProgrami.Birim == b2)
+                        && (tumMudurlukler || d.YatirimProgrami.Birim == b1 || d.YatirimProgrami.Birim == b2)
                         && (kaynak == Hepsi || d.YatirimProgrami.Kaynak == kaynak))
                     .Select(d => new { ProgramId = d.YatirimProgrami.ID, d.DokumMesafesi, d.DokumBedeli })
                     .ToList()
@@ -203,7 +207,7 @@ namespace WinFormsApp1
                     .Where(p => (kaynak == Hepsi || kaynak == Puremanet)
                         && p.Tarih.Year == yil
                         && (tumIlceler || p.Ilce.Adi == ilce)
-                        && (p.Imalat.Mudurluk == b1 || p.Imalat.Mudurluk == b2))
+                        && (tumMudurlukler || p.Imalat.Mudurluk == b1 || p.Imalat.Mudurluk == b2))
                     .Select(p => new { Imalat = p.Imalat.Isim, p.Miktar, p.Tutar })
                     .ToList()
                     .GroupBy(p => p.Imalat)
