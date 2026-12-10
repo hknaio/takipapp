@@ -5,6 +5,9 @@ using YatirimTakip.Helpers;
 
 namespace WinFormsApp1
 {
+    // Köy Genel raporu satırı: ortak FaaliyetRaporKoy kaydına dokunmadan başa İlçe eklenmiştir.
+    internal record FaaliyetRaporKoyIlce(string ilce, string koyMezra, string program, string imalat, DateTime? tarih, double miktarUygulama, double harcama);
+
     public partial class FaaliyetRaporuKoyGenel : Form
     {
         private const string TumIlceler = "Tümü";
@@ -17,7 +20,7 @@ namespace WinFormsApp1
         private void FaaliyetRaporuKoyGenel_Load(object sender, EventArgs e)
         {
             _dbContext = new AppDbContext();
-            dataGridView1.Columns[5].DefaultCellStyle.Format = "N2";
+            dataGridView1.Columns[6].DefaultCellStyle.Format = "N2";
 
             // "Tümü": bütün ilçelerin kayıtları. Veritabanı kaydı değildir, yalnızca listeye eklenir.
             List<Ilce> ilceList = [new Ilce { Adi = TumIlceler }, .. _dbContext.Ilces.AsNoTracking().ToList()];
@@ -34,13 +37,13 @@ namespace WinFormsApp1
         }
         private void btnGetir_Click(object sender, EventArgs e)
         {
-            List<FaaliyetRaporKoy> _toplamUygulamaList = [];
+            List<FaaliyetRaporKoyIlce> _toplamUygulamaList = [];
 
             if (cmbYil.Text != string.Empty)
             {
                 if (cmbKaynak.Text != string.Empty)
                 {
-                    dataGridView1.DataSource = new List<FaaliyetRaporKoy>();
+                    dataGridView1.DataSource = new List<FaaliyetRaporKoyIlce>();
 
                     var yil = Convert.ToInt32(cmbYil.Text);
                     var ilce = (Ilce)cmbIlce.SelectedValue!;
@@ -56,6 +59,7 @@ namespace WinFormsApp1
                         {
                             purEmanets = _dbContext.PurEmanets
                       .Include(p => p.Koy)
+                      .Include(p => p.Ilce)
                       .Include(p => p.Imalat)
                       .Where(p => p.Tarih.Year == yil
                   && (tumIlceler || p.Ilce.Adi == ilce.Adi) 
@@ -69,8 +73,9 @@ namespace WinFormsApp1
                             {
                                 var list = item.Programis.Where(p => p.Yil == yil && (tumIlceler || p.Ilce == ilce.Adi)
                                             && (cmbImalat.Text == "Hepsi" || p.Imalat == cmbImalat.Text))
-                                    .Select(s => new FaaliyetRaporKoy
+                                    .Select(s => new FaaliyetRaporKoyIlce
                                  (
+                                    s.Ilce,
                                     s.Koy,
                                      s.Kaynak,
                                      s.Imalat,
@@ -98,8 +103,9 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                                 var list = item.Programis.Where(p => p.Yil == yil && (tumIlceler || p.Ilce == ilce.Adi)
                                                                   && p.Kaynak == cmbKaynak.Text
                                                                   && (cmbImalat.Text == "Hepsi" || p.Imalat == cmbImalat.Text))
-                                    .Select(s => new FaaliyetRaporKoy
+                                    .Select(s => new FaaliyetRaporKoyIlce
                                  (
+                                    s.Ilce,
                                     s.Koy,
                                      s.Kaynak,
                                      s.Imalat,
@@ -122,6 +128,7 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                         {
                             purEmanets = _dbContext.PurEmanets
                        .Include(p => p.Koy)
+                      .Include(p => p.Ilce)
                        .Include(p => p.Imalat)
                        .Where(p => p.Tarih.Year == yil
                    && (tumIlceler || p.Ilce.Adi == ilce.Adi) && p.Koy.Adi == cmbKoy.Text
@@ -139,8 +146,9 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                                 var list = item.Programis.Where(p => p.Yil == yil && (tumIlceler || p.Ilce == ilce.Adi)
                                                                   && p.Koy.Contains(koy)
                                                                   && (cmbImalat.Text == "Hepsi" || p.Imalat == cmbImalat.Text))
-                                    .Select(s => new FaaliyetRaporKoy
+                                    .Select(s => new FaaliyetRaporKoyIlce
                                  (
+                                    s.Ilce,
                                     s.Koy,
                                      s.Kaynak,
                                      s.Imalat,
@@ -169,8 +177,9 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                                 var list = item.Programis.Where(p => p.Yil == yil && (tumIlceler || p.Ilce == ilce.Adi)
                                 && (cmbImalat.Text == "Hepsi" || p.Imalat == cmbImalat.Text)
                                 && p.Koy.Contains(koy))
-                                    .Select(s => new FaaliyetRaporKoy
+                                    .Select(s => new FaaliyetRaporKoyIlce
                                  (
+                                    s.Ilce,
                                     s.Koy,
                                      s.Kaynak,
                                      s.Imalat,
@@ -190,8 +199,9 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
 
                     if (purEmanets is not null)
                     {
-                        var purEmanetGrouped = purEmanets.Select(s => new FaaliyetRaporKoy
+                        var purEmanetGrouped = purEmanets.Select(s => new FaaliyetRaporKoyIlce
                         (
+                            s.Ilce.Adi,
                             s.Koy.Adi,
                             "Püremanet",
                             s.Imalat.Isim == "Spiral Boru" ? 
@@ -202,7 +212,7 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                             s.Tutar
                         )).ToList();
 
-                        _toplamUygulamaList = _toplamUygulamaList.Concat(purEmanetGrouped).OrderBy(u => u.koyMezra).ToList();
+                        _toplamUygulamaList = _toplamUygulamaList.Concat(purEmanetGrouped).OrderBy(u => u.ilce).ThenBy(u => u.koyMezra).ToList();
                     }
 
                     if (koy != "Hepsi")
@@ -214,8 +224,9 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                             && (tumIlceler || p.YatirimProgrami.Ilce == ilce.Adi) && p.YatirimProgrami.Yil == yil
                             && p.YatirimProgrami.Koy == koy
                             && (cmbImalat.Text == "Hepsi" || p.YatirimProgrami.Imalat == cmbImalat.Text))
-                       .Select(p => new FaaliyetRaporKoy
+                       .Select(p => new FaaliyetRaporKoyIlce
                        (
+                           p.YatirimProgrami.Ilce,
                            p.YatirimProgrami.Koy,
                            p.YatirimProgrami.Kaynak,
                            p.YatirimProgrami.Imalat,
@@ -224,7 +235,7 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                            p.DokumBedeli
                        )).ToList();
 
-                            _toplamUygulamaList = _toplamUygulamaList.Concat(onarimVeBsk).OrderBy(u => u.koyMezra)
+                            _toplamUygulamaList = _toplamUygulamaList.Concat(onarimVeBsk).OrderBy(u => u.ilce).ThenBy(u => u.koyMezra)
                                 .ThenBy(u => u.imalat).ToList();
                         }
 
@@ -236,8 +247,9 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                             && p.YatirimProgrami.Koy == koy
                             && p.YatirimProgrami.Kaynak == cmbKaynak.Text
                             && (cmbImalat.Text == "Hepsi" || p.YatirimProgrami.Imalat == cmbImalat.Text))
-                       .Select(p => new FaaliyetRaporKoy
+                       .Select(p => new FaaliyetRaporKoyIlce
                        (
+                           p.YatirimProgrami.Ilce,
                            p.YatirimProgrami.Koy,
                            p.YatirimProgrami.Kaynak,
                            p.YatirimProgrami.Imalat,
@@ -246,7 +258,7 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                            p.DokumBedeli
                        )).ToList();
 
-                            _toplamUygulamaList = _toplamUygulamaList.Concat(onarimVeBsk).OrderBy(u => u.koyMezra)
+                            _toplamUygulamaList = _toplamUygulamaList.Concat(onarimVeBsk).OrderBy(u => u.ilce).ThenBy(u => u.koyMezra)
                                 .ThenBy(u => u.imalat).ToList();
                         }
                     }
@@ -261,8 +273,9 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                                  && (tumIlceler || p.YatirimProgrami.Ilce == ilce.Adi) && p.YatirimProgrami.Yil == yil
                                  && (cmbImalat.Text == "Hepsi" || p.YatirimProgrami.Imalat == cmbImalat.Text)
                                 )
-                            .Select(p => new FaaliyetRaporKoy
+                            .Select(p => new FaaliyetRaporKoyIlce
                             (
+                                p.YatirimProgrami.Ilce,
                                 p.YatirimProgrami.Koy,
                                 p.YatirimProgrami.Kaynak,
                                 p.YatirimProgrami.Imalat,
@@ -271,7 +284,7 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                                 p.DokumBedeli
                             )).ToList();
 
-                            _toplamUygulamaList = _toplamUygulamaList.Concat(onarimVeBsk).OrderBy(u => u.koyMezra)
+                            _toplamUygulamaList = _toplamUygulamaList.Concat(onarimVeBsk).OrderBy(u => u.ilce).ThenBy(u => u.koyMezra)
                                 .ThenBy(u => u.imalat).ToList();
                         }
 
@@ -284,8 +297,9 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                                  && p.YatirimProgrami.Kaynak == cmbKaynak.Text
                                  && (cmbImalat.Text == "Hepsi" || p.YatirimProgrami.Imalat == cmbImalat.Text)
                                 )
-                            .Select(p => new FaaliyetRaporKoy
+                            .Select(p => new FaaliyetRaporKoyIlce
                             (
+                                p.YatirimProgrami.Ilce,
                                 p.YatirimProgrami.Koy,
                                 p.YatirimProgrami.Kaynak,
                                 p.YatirimProgrami.Imalat,
@@ -294,12 +308,13 @@ double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisTop
                                 p.DokumBedeli
                             )).ToList();
 
-                            _toplamUygulamaList = _toplamUygulamaList.Concat(onarimVeBsk).OrderBy(u => u.koyMezra)
+                            _toplamUygulamaList = _toplamUygulamaList.Concat(onarimVeBsk).OrderBy(u => u.ilce).ThenBy(u => u.koyMezra)
                                 .ThenBy(u => u.imalat).ToList();
                         }
                     }
 
-                    var finalUygulamaList = _toplamUygulamaList.Select(f => new FaaliyetRaporKoy(
+                    var finalUygulamaList = _toplamUygulamaList.Select(f => new FaaliyetRaporKoyIlce(
+                        f.ilce,
                         f.koyMezra,
                         f.program,
                         f.imalat.Contains("Spiral") ? f.imalat : f.imalat + " (" + _dbContext.Imalats.Where(i => i.Isim == f.imalat).Select(i => i.Birim).FirstOrDefault() + ")",

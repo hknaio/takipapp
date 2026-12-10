@@ -31,6 +31,7 @@
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             dataGridView1 = new DataGridView();
+            Ilce = new DataGridViewTextBoxColumn();
             KoyMezra = new DataGridViewTextBoxColumn();
             Program = new DataGridViewTextBoxColumn();
             Imalat = new DataGridViewTextBoxColumn();
@@ -69,7 +70,7 @@
             dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
             dataGridView1.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Columns.AddRange(new DataGridViewColumn[] { KoyMezra, Program, Imalat, Tarih, Uygulama, Harcama });
+            dataGridView1.Columns.AddRange(new DataGridViewColumn[] { Ilce, KoyMezra, Program, Imalat, Tarih, Uygulama, Harcama });
             dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = SystemColors.Window;
             dataGridViewCellStyle2.Font = new Font("Segoe UI", 9F);
@@ -87,6 +88,14 @@
             dataGridView1.SelectionMode = DataGridViewSelectionMode.CellSelect;
             dataGridView1.Size = new Size(1340, 434);
             dataGridView1.TabIndex = 45;
+            // 
+            // Ilce
+            // 
+            Ilce.DataPropertyName = "ilce";
+            Ilce.HeaderText = "İlçe";
+            Ilce.MinimumWidth = 8;
+            Ilce.Name = "Ilce";
+            Ilce.ReadOnly = true;
             // 
             // KoyMezra
             // 
@@ -296,6 +305,7 @@
         private Label label2;
         private Label label1;
         private Button button1;
+        private DataGridViewTextBoxColumn Ilce;
         private DataGridViewTextBoxColumn KoyMezra;
         private DataGridViewTextBoxColumn Program;
         private DataGridViewTextBoxColumn Imalat;
