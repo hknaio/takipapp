@@ -12,8 +12,7 @@ namespace WinFormsApp1
     /// </summary>
     public partial class IlceOdenekRaporu : Form
     {
-        private const string Hepsi = "Hepsi";
-        private const string Puremanet = "Püremanet";
+        // Program (kaynak) filtresi yoktur: ilçeye harcanan paranın tamamı (bütün programlar + püremanet) hesaplanır
 
         private AppDbContext? _dbContext;
         private string _dosyaAdi = string.Empty;
@@ -28,18 +27,6 @@ namespace WinFormsApp1
             try
             {
                 _dbContext = new AppDbContext();
-
-                var kaynaklar = _dbContext.YatirimProgramis
-                    .AsNoTracking()
-                    .Where(p => p.Kaynak != null && p.Kaynak != "")
-                    .Select(p => p.Kaynak)
-                    .Distinct()
-                    .OrderBy(k => k)
-                    .ToArray<object>();
-                cmbKaynak.Items.Add(Hepsi);
-                cmbKaynak.Items.Add(Puremanet);
-                cmbKaynak.Items.AddRange(kaynaklar);
-                cmbKaynak.SelectedIndex = 0;
 
                 cmbYil.SelectedItem = DateTime.Today.Year.ToString();
             }
@@ -63,16 +50,10 @@ namespace WinFormsApp1
                 return;
             }
 
-            if (cmbKaynak.SelectedItem is not string kaynak)
-            {
-                MessageBox.Show("Lütfen bir program (kaynak) seçin.", "Eksik Seçim", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            LoadRapor(yil, kaynak);
+            LoadRapor(yil);
         }
 
-        private void LoadRapor(int yil, string kaynak)
+        private void LoadRapor(int yil)
         {
             if (_dbContext == null)
             {
@@ -83,10 +64,10 @@ namespace WinFormsApp1
 
             try
             {
-                // Bütün ilçelerin programları (yıl + program/kaynak filtresi)
+                // Bütün ilçelerin programları (yalnızca yıl filtresi)
                 var programlar = _dbContext.YatirimProgramis
                     .AsNoTracking()
-                    .Where(p => p.Yil == yil && (kaynak == Hepsi || p.Kaynak == kaynak))
+                    .Where(p => p.Yil == yil)
                     .Select(p => new
                     {
                         p.ID,
@@ -102,7 +83,7 @@ namespace WinFormsApp1
                 // (Detaylı Program Raporu ile aynı kural; pay projedeki TÜM programlara göre hesaplanır)
                 var projeBilgi = _dbContext.Projes
                     .AsNoTracking()
-                    .Where(pr => pr.Programis.Any(x => x.Yil == yil && (kaynak == Hepsi || x.Kaynak == kaynak)))
+                    .Where(pr => pr.Programis.Any(x => x.Yil == yil))
                     .Select(pr => new
                     {
                         pr.ID,
@@ -116,17 +97,16 @@ namespace WinFormsApp1
                     .AsNoTracking()
                     .Where(d => d.DokumBedeli != 0
                         && d.DokumTarihi.Year == yil
-                        && d.YatirimProgrami.Yil == yil
-                        && (kaynak == Hepsi || d.YatirimProgrami.Kaynak == kaynak))
+                        && d.YatirimProgrami.Yil == yil)
                     .Select(d => new { ProgramId = d.YatirimProgrami.ID, d.DokumBedeli })
                     .ToList()
                     .GroupBy(d => d.ProgramId)
                     .ToDictionary(g => g.Key, g => g.Sum(x => x.DokumBedeli));
 
-                // Püremanet: yalnızca "Hepsi" veya "Püremanet" seçiliyken; müdürlük imalatın müdürlüğünden gelir
+                // Püremanet: müdürlük imalatın müdürlüğünden gelir
                 var puremanetler = _dbContext.PurEmanets
                     .AsNoTracking()
-                    .Where(p => (kaynak == Hepsi || kaynak == Puremanet) && p.Tarih.Year == yil)
+                    .Where(p => p.Tarih.Year == yil)
                     .Select(p => new { Ilce = p.Ilce.Adi, p.Imalat.Mudurluk, p.Tutar })
                     .ToList();
 
@@ -207,8 +187,8 @@ namespace WinFormsApp1
                 // Alt toplam satırı (oran sütunu da toplanır; yuvarlama farkı dışında 100 çıkar)
                 new ExceleAktar().AddTotalRowGeneric(dataGridView1);
 
-                Text = $"İlçe Ödenek Raporu - {kaynak} - {yil}";
-                _dosyaAdi = DetayliProgramRaporu.DosyaAdiOlustur("İlçe Ödenek Raporu", yil, kaynak);
+                Text = $"İlçe Ödenek Raporu - {yil}";
+                _dosyaAdi = DetayliProgramRaporu.DosyaAdiOlustur("İlçe Ödenek Raporu", yil);
             }
             catch (SqlException ex) when (DetayliProgramRaporu.BaglantiHatasiMi(ex))
             {

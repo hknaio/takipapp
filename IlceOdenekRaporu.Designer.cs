@@ -22,8 +22,6 @@ namespace WinFormsApp1
             dataGridView1 = new DataGridView();
             lblYil = new Label();
             cmbYil = new ComboBox();
-            lblKaynak = new Label();
-            cmbKaynak = new ComboBox();
             btnGetir = new Button();
             btnExcel = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
@@ -85,39 +83,20 @@ namespace WinFormsApp1
             cmbYil.Size = new Size(100, 23);
             cmbYil.TabIndex = 0;
             //
-            // lblKaynak
-            //
-            lblKaynak.AutoSize = true;
-            lblKaynak.Location = new Point(135, 9);
-            lblKaynak.Name = "lblKaynak";
-            lblKaynak.Size = new Size(47, 15);
-            lblKaynak.TabIndex = 6;
-            lblKaynak.Text = "Program";
-            //
-            // cmbKaynak
-            //
-            cmbKaynak.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbKaynak.FormattingEnabled = true;
-            cmbKaynak.Location = new Point(135, 30);
-            cmbKaynak.Margin = new Padding(2);
-            cmbKaynak.Name = "cmbKaynak";
-            cmbKaynak.Size = new Size(170, 23);
-            cmbKaynak.TabIndex = 1;
-            //
             // btnGetir
             //
-            btnGetir.Location = new Point(325, 28);
+            btnGetir.Location = new Point(135, 28);
             btnGetir.Margin = new Padding(2);
             btnGetir.Name = "btnGetir";
             btnGetir.Size = new Size(125, 25);
-            btnGetir.TabIndex = 2;
+            btnGetir.TabIndex = 1;
             btnGetir.Text = "Rapor Getir";
             btnGetir.UseVisualStyleBackColor = true;
             btnGetir.Click += btnGetir_Click;
             //
             // btnExcel
             //
-            btnExcel.Location = new Point(465, 28);
+            btnExcel.Location = new Point(275, 28);
             btnExcel.Margin = new Padding(2);
             btnExcel.Name = "btnExcel";
             btnExcel.Size = new Size(102, 25);
@@ -131,8 +110,6 @@ namespace WinFormsApp1
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1058, 576);
-            Controls.Add(cmbKaynak);
-            Controls.Add(lblKaynak);
             Controls.Add(btnExcel);
             Controls.Add(btnGetir);
             Controls.Add(cmbYil);
@@ -154,8 +131,6 @@ namespace WinFormsApp1
         private DataGridView dataGridView1;
         private Label lblYil;
         private ComboBox cmbYil;
-        private Label lblKaynak;
-        private ComboBox cmbKaynak;
         private Button btnGetir;
         private Button btnExcel;
     }
