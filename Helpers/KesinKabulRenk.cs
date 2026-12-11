@@ -29,15 +29,15 @@ namespace YatirimTakip.Helpers
             {
                 e.CellStyle.BackColor = Color.Red;
                 e.CellStyle.ForeColor = Color.White;
-                e.CellStyle.SelectionBackColor = Color.DarkRed;
+                e.CellStyle.SelectionBackColor = Color.Red; // seçili hücre satırdan farklı renge dönmesin
                 e.CellStyle.SelectionForeColor = Color.White; // seçili hücrede de okunur kalsın
             }
             else if (kalanGun <= UyariGunu)
             {
                 e.CellStyle.BackColor = Color.Orange;
                 e.CellStyle.ForeColor = Color.Black;
-                e.CellStyle.SelectionBackColor = Color.DarkOrange;
-                e.CellStyle.SelectionForeColor = Color.White;
+                e.CellStyle.SelectionBackColor = Color.Orange;
+                e.CellStyle.SelectionForeColor = Color.Black;
             }
         }
     }
