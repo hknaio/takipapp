@@ -59,6 +59,7 @@
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridView1.Columns.AddRange(new DataGridViewColumn[] { Durum, Proje, ID, Ilce, Koy, Birim, Imalat, Miktar, Yil, Program, Sil, Duzenle });
             dataGridView1.GridColor = SystemColors.HotTrack;
+            dataGridView1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dataGridView1.Location = new Point(8, 69);
             dataGridView1.Margin = new Padding(2);
             dataGridView1.Name = "dataGridView1";

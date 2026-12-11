@@ -159,6 +159,7 @@
             dataGridView1.BackgroundColor = SystemColors.ActiveCaption;
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridView1.Columns.AddRange(new DataGridViewColumn[] { Isim, Soyisim, Birim, Rol, Password, KullaniciAdi, Ilceler, btnSil, Guncelle, ID });
+            dataGridView1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dataGridView1.Location = new Point(23, 315);
             dataGridView1.Name = "dataGridView1";
             dataGridView1.ReadOnly = true;
@@ -256,6 +257,7 @@
             // lblPageInfo
             // 
             lblPageInfo.AutoSize = true;
+            lblPageInfo.Anchor = AnchorStyles.Bottom;
             lblPageInfo.Location = new Point(536, 936);
             lblPageInfo.Name = "lblPageInfo";
             lblPageInfo.Size = new Size(59, 25);
@@ -264,6 +266,7 @@
             // 
             // btnPrevious
             // 
+            btnPrevious.Anchor = AnchorStyles.Bottom;
             btnPrevious.Location = new Point(409, 932);
             btnPrevious.Name = "btnPrevious";
             btnPrevious.Size = new Size(112, 34);
@@ -274,6 +277,7 @@
             // 
             // btnNext
             // 
+            btnNext.Anchor = AnchorStyles.Bottom;
             btnNext.Location = new Point(601, 931);
             btnNext.Name = "btnNext";
             btnNext.Size = new Size(112, 34);

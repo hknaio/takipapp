@@ -86,6 +86,7 @@
             dataGridView1.BackgroundColor = SystemColors.ActiveCaption;
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridView1.Columns.AddRange(new DataGridViewColumn[] { Plaka, Turu, btnSil, ID });
+            dataGridView1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dataGridView1.Location = new Point(27, 99);
             dataGridView1.Name = "dataGridView1";
             dataGridView1.ReadOnly = true;
@@ -107,6 +108,7 @@
             // 
             // btnNext
             // 
+            btnNext.Anchor = AnchorStyles.Bottom;
             btnNext.Location = new Point(519, 761);
             btnNext.Name = "btnNext";
             btnNext.Size = new Size(112, 34);
@@ -116,6 +118,7 @@
             // 
             // btnPrevious
             // 
+            btnPrevious.Anchor = AnchorStyles.Bottom;
             btnPrevious.Location = new Point(327, 762);
             btnPrevious.Name = "btnPrevious";
             btnPrevious.Size = new Size(112, 34);
@@ -126,6 +129,7 @@
             // lblPageInfo
             // 
             lblPageInfo.AutoSize = true;
+            lblPageInfo.Anchor = AnchorStyles.Bottom;
             lblPageInfo.Location = new Point(454, 766);
             lblPageInfo.Name = "lblPageInfo";
             lblPageInfo.Size = new Size(59, 25);
