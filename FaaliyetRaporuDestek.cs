@@ -51,7 +51,7 @@ namespace WinFormsApp1
 
                     var projeler = _dbContext.Projes.Include(p => p.Programis)
                         .Where(p => p.Programis.Any(p => p.Yil == Convert.ToInt32(cmbYil.Text) 
-                        && p.YatirimDurumu == Models.YatirimDurumu.Uygulandi && (p.Birim == "Destek Hizmetler" || p.Birim == "Kültür ve Sosyal İşler")) 
+                        && (p.YatirimDurumu == Models.YatirimDurumu.Uygulandi || p.YatirimDurumu == Models.YatirimDurumu.Uygulaniyor) && (p.Birim == "Destek Hizmetler" || p.Birim == "Kültür ve Sosyal İşler")) 
                         )                        
                         .ToList();
 
