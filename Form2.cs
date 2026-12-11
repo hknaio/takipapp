@@ -1,5 +1,6 @@
 ﻿using YatirimTakip;
 using YatirimTakip.Models;
+using System.Drawing.Drawing2D;
 
 namespace WinFormsApp1
 {
@@ -10,6 +11,8 @@ namespace WinFormsApp1
         {
             InitializeComponent();
             _user = user;
+            // Menü butonları sol panelin yüksekliğine göre yeniden yerleşir (küçük ekran çözünürlükleri için)
+            panelLeft.Resize += (s, e) => MenuButonlariniYerlestir();
         }
         private void AnaEkran_Load(object sender, EventArgs e)
         {
@@ -20,9 +23,82 @@ namespace WinFormsApp1
             //    devir.ProgramDevret();
             //}
             SetVisibilities();
+            MenuButonlariniYerlestir();
         }
+
+        private const int MenuButonMinYukseklik = 40;
+        private const int MenuButonMaxYukseklik = 104;
+        private const int MenuButonAralik = 8;
+
+        // Her butonun özgün (tam boy) simgesi; küçülen butonlarda buradan ölçeklenir
+        private readonly Dictionary<Button, Image?> _menuSimgeleri = new();
+        private readonly Dictionary<Button, Image?> _olceklenmisSimgeler = new();
+
+        /// <summary>
+        /// Görünür menü butonlarını (Yol, Asfalt, Sanat Yapıları, Tarımsal, Su, Destek, Tanımlamalar, Raporlar)
+        /// sol panele sığacak şekilde alt alta dizer. Alan darsa butonlar ve simgeleri küçülür;
+        /// böylece son buton (Raporlar) ekranın altında kalmaz.
+        /// </summary>
+        private void MenuButonlariniYerlestir()
+        {
+            if (panelLeft == null || panel1 == null) return;
+
+            var butonlar = new[] { button1, btnAsfaltYapim, btnSanatYapilari, button3, btnSu, btnDestek, btnTanimlama, btnRapor }
+                .Where(b => b.Visible).ToList();
+            if (butonlar.Count == 0) return;
+
+            int ust = panel1.Bottom + MenuButonAralik;
+            int alan = panelLeft.ClientSize.Height - ust - MenuButonAralik;
+            int yukseklik = (alan - MenuButonAralik * (butonlar.Count - 1)) / butonlar.Count;
+            yukseklik = Math.Clamp(yukseklik, MenuButonMinYukseklik, MenuButonMaxYukseklik);
+
+            int y = ust;
+            foreach (var b in butonlar)
+            {
+                b.SetBounds(b.Left, y, b.Width, yukseklik);
+                SimgeyiOlcekle(b, yukseklik);
+                y += yukseklik + MenuButonAralik;
+            }
+
+            // Sol kenardaki seçim çubuğu aktif butonla hizalı kalsın
+            if (_aktifButon != null && _aktifButon.Visible)
+                slidePanel(_aktifButon);
+        }
+
+        private void SimgeyiOlcekle(Button b, int butonYuksekligi)
+        {
+            if (!_menuSimgeleri.ContainsKey(b))
+                _menuSimgeleri[b] = b.Image;
+
+            var asil = _menuSimgeleri[b];
+            if (asil == null) return;
+
+            int hedef = Math.Min(asil.Height, butonYuksekligi - 16);
+            hedef = Math.Max(hedef, 16);
+
+            Image? yeni = null;
+            if (hedef < asil.Height)
+            {
+                int genislik = Math.Max(1, asil.Width * hedef / asil.Height);
+                var bmp = new Bitmap(genislik, hedef);
+                using (var g = Graphics.FromImage(bmp))
+                {
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    g.DrawImage(asil, 0, 0, genislik, hedef);
+                }
+                yeni = bmp;
+            }
+
+            var eski = _olceklenmisSimgeler.GetValueOrDefault(b);
+            b.Image = yeni ?? asil;
+            _olceklenmisSimgeler[b] = yeni;
+            eski?.Dispose();
+        }
+        private Button? _aktifButon;
+
         private void slidePanel(Button btn)
         {
+            _aktifButon = btn;
             panelSide.Height = btn.Height;
             panelSide.Top = btn.Top;
         }

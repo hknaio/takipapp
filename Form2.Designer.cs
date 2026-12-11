@@ -52,6 +52,7 @@
             // 
             // panelLeft
             // 
+            panelLeft.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
             panelLeft.BackColor = SystemColors.GradientActiveCaption;
             panelLeft.BorderStyle = BorderStyle.Fixed3D;
             panelLeft.Controls.Add(btnDestek);
@@ -252,6 +253,7 @@
             // 
             // label2
             // 
+            label2.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             label2.AutoSize = true;
             label2.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             label2.ForeColor = Color.Red;
@@ -265,8 +267,6 @@
             // 
             AutoScaleDimensions = new SizeF(9F, 21F);
             AutoScaleMode = AutoScaleMode.Font;
-            AutoSize = true;
-            AutoSizeMode = AutoSizeMode.GrowAndShrink;
             BackColor = SystemColors.GradientActiveCaption;
             ClientSize = new Size(1924, 1061);
             Controls.Add(label2);
