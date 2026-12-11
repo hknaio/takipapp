@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using YatirimTakip.Helpers;
+using System.ComponentModel;
 using System.Data.Entity;
 using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
 using System.Reflection;
@@ -131,16 +132,8 @@ namespace WinFormsApp1
                 //durum = enumValue.ToString();
             }
 
-            if (dataGridView1.Columns[e.ColumnIndex].Name == "KesinKabulTarihi"
-                && e.Value is not null)
-            {
-                var tarih = (DateTime)e.Value!;
-
-                if ((tarih - DateTime.Now.Date).TotalDays < 60/* && (tarih - DateTime.Now.Date).TotalDays > 0 && durum != "Bitti" && durum != string.Empty*/)
-                {
-                    dataGridView1.Columns[e.ColumnIndex].DefaultCellStyle.BackColor = Color.Red;
-                }
-            }
+            // Kesin kabul tarihi yaklaşan (30 gün ve altı) kayıtlar turuncu, tarihi geçip sonuçlanmayanlar kırmızı
+            KesinKabulRenk.Uygula(dataGridView1, e);
         }
     }
 }
