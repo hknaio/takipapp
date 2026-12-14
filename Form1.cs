@@ -106,6 +106,10 @@ namespace WinFormsApp1
                     MessageBox.Show("Kullanıcı adı veya şifre hatalı!");
                 }
             }
+            else
+            {
+                MessageBox.Show("Lütfen kullanıcı adınızı ve şifrenizi girin.", "Eksik Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
 
             txtUsername.Focus();
         }

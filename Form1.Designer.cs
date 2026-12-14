@@ -29,155 +29,199 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
-            label1 = new Label();
+            tableLayoutPanelAna = new TableLayoutPanel();
+            panelKart = new Panel();
+            tableLayoutPanelKart = new TableLayoutPanel();
             pictureBox1 = new PictureBox();
-            groupBox1 = new GroupBox();
-            linkLabel1 = new LinkLabel();
-            button1 = new Button();
+            label1 = new Label();
+            label2 = new Label();
+            txtUsername = new TextBox();
             label4 = new Label();
             txtPassword = new TextBox();
-            label3 = new Label();
-            txtUsername = new TextBox();
-            label2 = new Label();
+            button1 = new Button();
+            linkLabel1 = new LinkLabel();
+            tableLayoutPanelAna.SuspendLayout();
+            panelKart.SuspendLayout();
+            tableLayoutPanelKart.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
-            groupBox1.SuspendLayout();
             SuspendLayout();
+            // 
+            // tableLayoutPanelAna  (kartı pencerenin ortasında tutar)
+            // 
+            tableLayoutPanelAna.BackColor = Color.FromArgb(122, 31, 46);
+            tableLayoutPanelAna.ColumnCount = 3;
+            tableLayoutPanelAna.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tableLayoutPanelAna.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 420F));
+            tableLayoutPanelAna.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tableLayoutPanelAna.Controls.Add(panelKart, 1, 1);
+            tableLayoutPanelAna.Dock = DockStyle.Fill;
+            tableLayoutPanelAna.Location = new Point(0, 0);
+            tableLayoutPanelAna.Name = "tableLayoutPanelAna";
+            tableLayoutPanelAna.RowCount = 3;
+            tableLayoutPanelAna.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            tableLayoutPanelAna.RowStyles.Add(new RowStyle(SizeType.Absolute, 520F));
+            tableLayoutPanelAna.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            tableLayoutPanelAna.TabIndex = 0;
+            // 
+            // panelKart
+            // 
+            panelKart.BackColor = Color.White;
+            panelKart.Controls.Add(tableLayoutPanelKart);
+            panelKart.Dock = DockStyle.Fill;
+            panelKart.Name = "panelKart";
+            panelKart.Padding = new Padding(36, 24, 36, 24);
+            panelKart.TabIndex = 0;
+            // 
+            // tableLayoutPanelKart
+            // 
+            tableLayoutPanelKart.ColumnCount = 1;
+            tableLayoutPanelKart.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tableLayoutPanelKart.Controls.Add(pictureBox1, 0, 0);
+            tableLayoutPanelKart.Controls.Add(label1, 0, 1);
+            tableLayoutPanelKart.Controls.Add(label2, 0, 2);
+            tableLayoutPanelKart.Controls.Add(txtUsername, 0, 3);
+            tableLayoutPanelKart.Controls.Add(label4, 0, 4);
+            tableLayoutPanelKart.Controls.Add(txtPassword, 0, 5);
+            tableLayoutPanelKart.Controls.Add(button1, 0, 6);
+            tableLayoutPanelKart.Controls.Add(linkLabel1, 0, 7);
+            tableLayoutPanelKart.Dock = DockStyle.Fill;
+            tableLayoutPanelKart.Name = "tableLayoutPanelKart";
+            tableLayoutPanelKart.RowCount = 8;
+            tableLayoutPanelKart.RowStyles.Add(new RowStyle(SizeType.Percent, 22F));
+            tableLayoutPanelKart.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
+            tableLayoutPanelKart.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            tableLayoutPanelKart.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            tableLayoutPanelKart.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            tableLayoutPanelKart.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            tableLayoutPanelKart.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
+            tableLayoutPanelKart.RowStyles.Add(new RowStyle(SizeType.Percent, 14F));
+            tableLayoutPanelKart.TabIndex = 0;
+            // 
+            // pictureBox1  (logo pencereye göre ölçeklenir)
+            // 
+            pictureBox1.Dock = DockStyle.Fill;
+            pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
+            pictureBox1.Margin = new Padding(0, 0, 0, 6);
+            pictureBox1.Name = "pictureBox1";
+            pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
+            pictureBox1.TabIndex = 0;
+            pictureBox1.TabStop = false;
             // 
             // label1
             // 
-            label1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            label1.AutoSize = true;
-            label1.BackColor = SystemColors.GradientActiveCaption;
-            label1.Font = new Font("Century Gothic", 20F);
-            label1.Location = new Point(211, 22);
+            label1.Dock = DockStyle.Fill;
+            label1.Font = new Font("Century Gothic", 13F, FontStyle.Bold);
+            label1.ForeColor = Color.FromArgb(122, 31, 46);
+            label1.Margin = new Padding(0);
             label1.Name = "label1";
-            label1.Size = new Size(392, 33);
             label1.TabIndex = 1;
             label1.Text = "Yatırım Takip Yönetim Sistemi";
+            label1.TextAlign = ContentAlignment.MiddleCenter;
             // 
-            // pictureBox1
+            // label2
             // 
-            pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new Point(285, 73);
-            pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(294, 102);
-            pictureBox1.SizeMode = PictureBoxSizeMode.CenterImage;
-            pictureBox1.TabIndex = 2;
-            pictureBox1.TabStop = false;
+            label2.Dock = DockStyle.Fill;
+            label2.Font = new Font("Century Gothic", 9.5F);
+            label2.ForeColor = Color.FromArgb(60, 60, 60);
+            label2.Margin = new Padding(0);
+            label2.Name = "label2";
+            label2.TabIndex = 2;
+            label2.Text = "Kullanıcı";
+            label2.TextAlign = ContentAlignment.BottomLeft;
             // 
-            // groupBox1
+            // txtUsername
             // 
-            groupBox1.Controls.Add(linkLabel1);
-            groupBox1.Controls.Add(button1);
-            groupBox1.Controls.Add(label4);
-            groupBox1.Controls.Add(txtPassword);
-            groupBox1.Controls.Add(label3);
-            groupBox1.Controls.Add(txtUsername);
-            groupBox1.Controls.Add(label2);
-            groupBox1.Location = new Point(162, 203);
-            groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(581, 240);
-            groupBox1.TabIndex = 4;
-            groupBox1.TabStop = false;
-            groupBox1.Text = "Login";
+            txtUsername.Dock = DockStyle.Fill;
+            txtUsername.Font = new Font("Century Gothic", 12F);
+            txtUsername.Margin = new Padding(0, 4, 0, 0);
+            txtUsername.Name = "txtUsername";
+            txtUsername.PlaceholderText = "Kullanıcı adınız";
+            txtUsername.TabIndex = 0;
             // 
-            // linkLabel1
+            // label4
             // 
-            linkLabel1.AutoSize = true;
-            linkLabel1.Location = new Point(222, 191);
-            linkLabel1.Name = "linkLabel1";
-            linkLabel1.Size = new Size(82, 17);
-            linkLabel1.TabIndex = 6;
-            linkLabel1.TabStop = true;
-            linkLabel1.Text = "Şifre Değiştir";
-            linkLabel1.LinkClicked += linkLabel1_LinkClicked;
+            label4.Dock = DockStyle.Fill;
+            label4.Font = new Font("Century Gothic", 9.5F);
+            label4.ForeColor = Color.FromArgb(60, 60, 60);
+            label4.Margin = new Padding(0);
+            label4.Name = "label4";
+            label4.TabIndex = 4;
+            label4.Text = "Şifre";
+            label4.TextAlign = ContentAlignment.BottomLeft;
+            // 
+            // txtPassword
+            // 
+            txtPassword.Dock = DockStyle.Fill;
+            txtPassword.Font = new Font("Century Gothic", 12F);
+            txtPassword.Margin = new Padding(0, 4, 0, 0);
+            txtPassword.Name = "txtPassword";
+            txtPassword.PlaceholderText = "Şifreniz";
+            txtPassword.TabIndex = 1;
+            txtPassword.UseSystemPasswordChar = true;
             // 
             // button1
             // 
-            button1.BackColor = SystemColors.ControlLight;
-            button1.ForeColor = SystemColors.ActiveCaptionText;
-            button1.Location = new Point(154, 140);
+            button1.BackColor = Color.FromArgb(122, 31, 46);
+            button1.Cursor = Cursors.Hand;
+            button1.Dock = DockStyle.Fill;
+            button1.FlatAppearance.BorderSize = 0;
+            button1.FlatAppearance.MouseDownBackColor = Color.FromArgb(80, 18, 30);
+            button1.FlatAppearance.MouseOverBackColor = Color.FromArgb(150, 40, 58);
+            button1.FlatStyle = FlatStyle.Flat;
+            button1.Font = new Font("Century Gothic", 11F, FontStyle.Bold);
+            button1.ForeColor = Color.White;
+            button1.Margin = new Padding(0, 20, 0, 8);
             button1.Name = "button1";
-            button1.Size = new Size(235, 34);
-            button1.TabIndex = 5;
+            button1.TabIndex = 2;
             button1.Text = "Giriş";
             button1.UseVisualStyleBackColor = false;
             button1.Click += button1_Click;
             // 
-            // label4
+            // linkLabel1
             // 
-            label4.AutoSize = true;
-            label4.Location = new Point(28, 94);
-            label4.Name = "label4";
-            label4.Size = new Size(40, 17);
-            label4.TabIndex = 4;
-            label4.Text = "Şifre :";
-            // 
-            // txtPassword
-            // 
-            txtPassword.Location = new Point(154, 91);
-            txtPassword.Name = "txtPassword";
-            txtPassword.Size = new Size(235, 22);
-            txtPassword.TabIndex = 3;
-            txtPassword.UseSystemPasswordChar = true;
-            // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Location = new Point(28, 94);
-            label3.Name = "label3";
-            label3.Size = new Size(0, 17);
-            label3.TabIndex = 2;
-            // 
-            // txtUsername
-            // 
-            txtUsername.Location = new Point(154, 54);
-            txtUsername.Name = "txtUsername";
-            txtUsername.Size = new Size(235, 22);
-            txtUsername.TabIndex = 1;
-            // 
-            // label2
-            // 
-            label2.AutoSize = true;
-            label2.Location = new Point(28, 57);
-            label2.Name = "label2";
-            label2.Size = new Size(63, 17);
-            label2.TabIndex = 0;
-            label2.Text = "Kullanıcı :";
+            linkLabel1.ActiveLinkColor = Color.FromArgb(80, 18, 30);
+            linkLabel1.Dock = DockStyle.Fill;
+            linkLabel1.LinkColor = Color.FromArgb(122, 31, 46);
+            linkLabel1.Margin = new Padding(0);
+            linkLabel1.Name = "linkLabel1";
+            linkLabel1.TabIndex = 3;
+            linkLabel1.TabStop = true;
+            linkLabel1.Text = "Şifre Değiştir";
+            linkLabel1.TextAlign = ContentAlignment.MiddleCenter;
+            linkLabel1.LinkClicked += linkLabel1_LinkClicked;
             // 
             // Form1
             // 
+            AcceptButton = button1;
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = SystemColors.GradientActiveCaption;
-            ClientSize = new Size(880, 474);
-            Controls.Add(groupBox1);
-            Controls.Add(pictureBox1);
-            Controls.Add(label1);
+            BackColor = Color.FromArgb(122, 31, 46);
+            ClientSize = new Size(880, 600);
+            Controls.Add(tableLayoutPanelAna);
             Font = new Font("Century Gothic", 9F);
-            ForeColor = SystemColors.ActiveCaptionText;
-            IsMdiContainer = true;
             Margin = new Padding(2, 3, 2, 3);
+            MinimumSize = new Size(520, 640);
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Yatırım Takip Yönetim Sistemi";
             Load += Form1_Load;
+            tableLayoutPanelAna.ResumeLayout(false);
+            panelKart.ResumeLayout(false);
+            tableLayoutPanelKart.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
-            groupBox1.ResumeLayout(false);
-            groupBox1.PerformLayout();
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
 
+        private TableLayoutPanel tableLayoutPanelAna;
+        private Panel panelKart;
+        private TableLayoutPanel tableLayoutPanelKart;
         private Label label1;
         private PictureBox pictureBox1;
-        private GroupBox groupBox1;
         private Label label2;
         private TextBox txtUsername;
         private TextBox txtPassword;
-        private Label label3;
         private Label label4;
         private Button button1;
         private LinkLabel linkLabel1;
