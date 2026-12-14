@@ -8,7 +8,7 @@ namespace WinFormsApp1
 {
     public partial class Form1 : Form
     {
-        private AppDbContext _dbContext;
+        private AppDbContext? _dbContext;
         public Form1()
         {
             InitializeComponent();
@@ -16,13 +16,76 @@ namespace WinFormsApp1
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            _dbContext = new AppDbContext();
-            _dbContext.Database.EnsureCreated();
+            // Sunucuya ulaşılamazsa program çökmesin: kullanıcıya "Tekrar Dene / Kapat" seçeneği sunulur
+            while (!VeritabaninaBaglan())
+            {
+                var cevap = MessageBox.Show(
+                    "Veritabanı sunucusuna ulaşılamadı.\n\nAğ bağlantınızı kontrol edip \"Tekrar Dene\"yi seçin. " +
+                    "Sorun devam ederse sistem yöneticisine bildirin.",
+                    "Bağlantı Sorunu", MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning);
+
+                if (cevap == DialogResult.Cancel)
+                {
+                    Close();
+                    return;
+                }
+            }
             //IlceKoyMezraKayit();
+        }
+
+        /// <summary>
+        /// Veritabanına bağlanmayı kısa aralıklarla birkaç kez dener (geçici ağ kopmaları için).
+        /// Başarılıysa true döner; hata ayrıntısı kullanıcıya gösterilmez.
+        /// </summary>
+        private bool VeritabaninaBaglan()
+        {
+            const int denemeSayisi = 3;
+            var oncekiImlec = Cursor;
+            Cursor = Cursors.WaitCursor;
+            try
+            {
+                for (int i = 1; i <= denemeSayisi; i++)
+                {
+                    try
+                    {
+                        _dbContext?.Dispose();
+                        _dbContext = new AppDbContext();
+                        _dbContext.Database.EnsureCreated();
+                        return true;
+                    }
+                    catch (Exception)
+                    {
+                        if (i < denemeSayisi)
+                            Thread.Sleep(700);
+                    }
+                }
+
+                _dbContext?.Dispose();
+                _dbContext = null;
+                return false;
+            }
+            finally
+            {
+                Cursor = oncekiImlec;
+            }
         }
         private void button1_Click(object sender, EventArgs e)
         {
-            var user = _dbContext.Users.Where(s => s.UserName == txtUsername.Text && s.Password == txtPassword.Text).FirstOrDefault();
+            YatirimTakip.Models.User? user;
+            try
+            {
+                if (_dbContext == null && !VeritabaninaBaglan())
+                    throw new InvalidOperationException();
+
+                user = _dbContext!.Users.Where(s => s.UserName == txtUsername.Text && s.Password == txtPassword.Text).FirstOrDefault();
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Veritabanı sunucusuna ulaşılamadı. Ağ bağlantınızı kontrol edip tekrar deneyin. " +
+                    "Sorun devam ederse sistem yöneticisine bildirin.",
+                    "Bağlantı Sorunu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             if (txtUsername.Text != string.Empty && txtPassword.Text != string.Empty)
             {
