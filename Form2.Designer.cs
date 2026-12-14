@@ -256,7 +256,7 @@
             // 
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
-            lblTitle.ForeColor = SystemColors.Highlight;
+            lblTitle.ForeColor = Color.FromArgb(122, 31, 46);
             lblTitle.Location = new Point(916, 20);
             lblTitle.Margin = new Padding(4, 0, 4, 0);
             lblTitle.Name = "lblTitle";
