@@ -17,6 +17,8 @@ namespace WinFormsApp1
         private void AnaEkran_Load(object sender, EventArgs e)
         {
             label2.Text = _user.Isim + " " + _user.Soyisim;
+            // Kullanıcı adı rozeti uzun isimlerde sağ kenardan taşmasın
+            label2.Left = ClientSize.Width - label2.Width - 24;
             //if (DateTime.Now.Day == 31 && DateTime.Now.Month == 12)
             //{
             //    var devir = new YatirimProgramiDevir();

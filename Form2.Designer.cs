@@ -40,6 +40,7 @@
             btnSanatYapilari = new Button();
             btnAsfaltYapim = new Button();
             panel1 = new Panel();
+            panelAccent = new Panel();
             label1 = new Label();
             pictureBox2 = new PictureBox();
             panelContainer = new Panel();
@@ -195,12 +196,13 @@
             btnAsfaltYapim.UseVisualStyleBackColor = false;
             btnAsfaltYapim.Click += btnAsfaltYapim_Click;
             // 
-            // panel1
+            // panel1  (logo kartı: beyaz zemin, solda bordo şerit)
             // 
-            panel1.BackColor = SystemColors.GradientInactiveCaption;
-            panel1.BorderStyle = BorderStyle.Fixed3D;
-            panel1.Controls.Add(label1);
+            panel1.BackColor = Color.White;
+            panel1.BorderStyle = BorderStyle.None;
             panel1.Controls.Add(pictureBox2);
+            panel1.Controls.Add(label1);
+            panel1.Controls.Add(panelAccent);
             panel1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             panel1.Location = new Point(5, 4);
             panel1.Margin = new Padding(4);
@@ -208,24 +210,34 @@
             panel1.Size = new Size(390, 144);
             panel1.TabIndex = 0;
             // 
+            // panelAccent
+            // 
+            panelAccent.BackColor = Color.FromArgb(122, 31, 46);
+            panelAccent.Dock = DockStyle.Left;
+            panelAccent.Name = "panelAccent";
+            panelAccent.Size = new Size(8, 144);
+            panelAccent.TabIndex = 3;
+            // 
             // label1
             // 
-            label1.AutoSize = true;
-            label1.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
-            label1.Location = new Point(92, 95);
+            label1.Dock = DockStyle.Bottom;
+            label1.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+            label1.ForeColor = Color.FromArgb(122, 31, 46);
             label1.Margin = new Padding(4, 0, 4, 0);
             label1.Name = "label1";
-            label1.Size = new Size(135, 28);
+            label1.Size = new Size(382, 44);
             label1.TabIndex = 2;
             label1.Text = "Yatırım Takip";
+            label1.TextAlign = ContentAlignment.MiddleCenter;
             // 
-            // pictureBox2
+            // pictureBox2  (logo kartın içinde orantılı ölçeklenir)
             // 
+            pictureBox2.Dock = DockStyle.Fill;
             pictureBox2.Image = (Image)resources.GetObject("pictureBox2.Image");
-            pictureBox2.Location = new Point(92, 4);
             pictureBox2.Margin = new Padding(4);
             pictureBox2.Name = "pictureBox2";
-            pictureBox2.Size = new Size(286, 99);
+            pictureBox2.Padding = new Padding(12, 8, 12, 0);
+            pictureBox2.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox2.TabIndex = 1;
             pictureBox2.TabStop = false;
             // 
@@ -255,8 +267,10 @@
             // 
             label2.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            label2.ForeColor = Color.Red;
+            label2.BackColor = Color.FromArgb(122, 31, 46);
+            label2.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            label2.ForeColor = Color.White;
+            label2.Padding = new Padding(14, 6, 14, 6);
             label2.Location = new Point(1667, 20);
             label2.Name = "label2";
             label2.Size = new Size(98, 21);
@@ -291,6 +305,7 @@
 
         private Panel panelLeft;
         private Panel panel1;
+        private Panel panelAccent;
         private PictureBox pictureBox2;
         private Label label1;
         private Button btnAsfaltYapim;
