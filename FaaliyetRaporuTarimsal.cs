@@ -58,13 +58,15 @@ namespace WinFormsApp1
 
                 foreach (var item in projeler)
                 {
+                    var projeToplamUygulama = item.Programis.Sum(p => p.Uygulama);
                     var list = item.Programis
                         .GroupBy(p => new { p.Ilce, p.Imalat })
                         .Select(s => new ProjeData
                         (
                             s.Key.Ilce,
                             s.Sum(m => m.Uygulama),
-                            s.Select(m => m.Imalat).FirstOrDefault()
+                            s.Select(m => m.Imalat).FirstOrDefault(),
+                            projeToplamUygulama > 0 ? s.Sum(m => m.Uygulama) / projeToplamUygulama * item.HakedisToplamTahakkuk : 0
                         )).ToList();
 
                     projeDatas.AddRange(list);
@@ -77,48 +79,54 @@ namespace WinFormsApp1
 
                 purEmanets = purEmanets.Distinct().ToList();
 
-                var dinamikVeri = new List<dynamic>();
+                // İş türü başlıklarında ölçü birimi gösterilir: "Menfez (ad)"
+                var birimler = _dbContext.Imalats
+                    .AsNoTracking()
+                    .Select(i => new { i.Isim, i.Birim })
+                    .ToList()
+                    .Where(i => !string.IsNullOrWhiteSpace(i.Birim))
+                    .GroupBy(i => i.Isim)
+                    .ToDictionary(g => g.Key, g => g.First().Birim.Trim());
 
-                foreach (var grp in query)
-                {
-                    dynamic expando = new ExpandoObject();
-                    var expandoDict = (IDictionary<string, object>)expando;
-                    expandoDict["Ilce"] = grp.Key;
-
-                    foreach (var puremanet in purEmanets)
-                    {
-                        var toplam = grp.Where(m => m.Imalat.Isim == puremanet)
-                                        .Sum(m => m.Miktar);
-
-                        var projeMiktar = projeDatas.Where(m => m.Ilce == grp.Key.Adi && m.Imalat == puremanet)
-                            .Sum(m => m.Miktar);
-
-                        toplam += projeMiktar;
-
-                        expandoDict[puremanet] = toplam;
-                    }
-
-                    dinamikVeri.Add(expando);
-                }
+                // Satırlar: püremanet veya program verisi olan bütün ilçeler
+                var ilceAdlari = query.Select(g => g.Key.Adi)
+                    .Concat(projeDatas.Select(p => p.Ilce))
+                    .Where(a => !string.IsNullOrWhiteSpace(a))
+                    .Distinct()
+                    .OrderBy(a => a)
+                    .ToList();
 
                 dataGridView1.Columns.Clear();
                 dataGridView1.Columns.Add("Ilce", "İlçe");
-
                 foreach (var puremanet in purEmanets)
                 {
-                    dataGridView1.Columns.Add(puremanet, puremanet);
+                    string baslik = birimler.TryGetValue(puremanet, out var birim) ? $"{puremanet} ({birim})" : puremanet;
+                    dataGridView1.Columns.Add(puremanet, baslik);
                 }
+                // En sağdaki tutar sütunu (Yol faaliyet raporundaki "Miktar (tl)" ile aynı)
+                dataGridView1.Columns.Add("Miktar", "Miktar (tl)");
+                for (int i = 1; i < dataGridView1.Columns.Count; i++)
+                    dataGridView1.Columns[i].DefaultCellStyle.Format = "N2";
 
-                foreach (dynamic veri in dinamikVeri)
+                foreach (var ilceAdi in ilceAdlari)
                 {
+                    var grp = query.FirstOrDefault(g => g.Key.Adi == ilceAdi);
                     var row = new DataGridViewRow();
                     row.CreateCells(dataGridView1);
-                    row.Cells[0].Value = veri.Ilce.Adi;
+                    row.Cells[0].Value = ilceAdi;
 
                     for (int i = 0; i < purEmanets.Count; i++)
                     {
-                        row.Cells[i + 1].Value = ((IDictionary<string, object>)veri)[purEmanets[i]];
+                        string imalat = purEmanets[i];
+                        double toplam = grp?.Where(m => m.Imalat.Isim == imalat).Sum(m => m.Miktar) ?? 0;
+                        toplam += projeDatas.Where(m => m.Ilce == ilceAdi && m.Imalat == imalat).Sum(m => m.Miktar);
+                        row.Cells[i + 1].Value = toplam;
                     }
+
+                    // Miktar (tl): püremanet tutarları + programların hakediş payları
+                    double tutar = grp?.Sum(m => m.Tutar) ?? 0;
+                    tutar += projeDatas.Where(m => m.Ilce == ilceAdi).Sum(m => m.Harcama);
+                    row.Cells[purEmanets.Count + 1].Value = double.IsNaN(tutar) ? 0 : tutar;
 
                     dataGridView1.Rows.Add(row);
                 }
@@ -126,9 +134,9 @@ namespace WinFormsApp1
                 ExceleAktar aktar = new();
                 aktar.AddTotalRowGeneric(dataGridView1);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                MessageBox.Show($"Hata: {ex.Message}");
+                MessageBox.Show("Rapor hazırlanırken bir sorun oluştu. Lütfen tekrar deneyin; sorun sürerse sistem yöneticisine bildirin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
         private void button1_Click(object sender, EventArgs e)
