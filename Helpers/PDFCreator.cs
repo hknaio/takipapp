@@ -31,7 +31,7 @@ namespace YatirimTakip.Helpers
                         catch (Exception ex)
                         {
                             ErrorMessage = true;
-                            MessageBox.Show("Diske yazılamadı." + ex.Message);
+                            YatirimTakip.Helpers.HataMesaji.Goster(ex, "Diske yazılamadı");
                         }
                     }
                     if (!ErrorMessage)
@@ -80,7 +80,7 @@ namespace YatirimTakip.Helpers
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show("PDF Oluşturulamadı." + ex.Message);
+                            YatirimTakip.Helpers.HataMesaji.Goster(ex, "PDF Oluşturulamadı");
                         }
                     }
                 }
@@ -116,7 +116,7 @@ namespace YatirimTakip.Helpers
                         catch (Exception ex)
                         {
                             ErrorMessage = true;
-                            MessageBox.Show("Diske yazılamadı." + ex.Message);
+                            YatirimTakip.Helpers.HataMesaji.Goster(ex, "Diske yazılamadı");
                         }
                     }
                     if (!ErrorMessage)
@@ -165,7 +165,7 @@ namespace YatirimTakip.Helpers
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show("PDF Oluşturulamadı." + ex.Message);
+                            YatirimTakip.Helpers.HataMesaji.Goster(ex, "PDF Oluşturulamadı");
                         }
                     }
                 }
@@ -201,7 +201,7 @@ namespace YatirimTakip.Helpers
                         catch (Exception ex)
                         {
                             ErrorMessage = true;
-                            MessageBox.Show("Diske yazılamadı." + ex.Message);
+                            YatirimTakip.Helpers.HataMesaji.Goster(ex, "Diske yazılamadı");
                         }
                     }
                     if (!ErrorMessage)
@@ -250,7 +250,7 @@ namespace YatirimTakip.Helpers
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show("PDF Oluşturulamadı." + ex.Message);
+                            YatirimTakip.Helpers.HataMesaji.Goster(ex, "PDF Oluşturulamadı");
                         }
                     }
                 }
@@ -293,7 +293,7 @@ namespace YatirimTakip.Helpers
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Resim eklenirken hata oluştu: " + ex.Message);
+                YatirimTakip.Helpers.HataMesaji.Goster(ex, "Resim eklenirken hata oluştu");
             }
         }
 
@@ -384,7 +384,7 @@ namespace YatirimTakip.Helpers
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Resim eklenirken hata oluştu: " + ex.Message);
+                YatirimTakip.Helpers.HataMesaji.Goster(ex, "Resim eklenirken hata oluştu");
             }
 
             return para;
@@ -505,7 +505,7 @@ namespace YatirimTakip.Helpers
                         catch (Exception ex)
                         {
                             ErrorMessage = true;
-                            MessageBox.Show("Diske yazılamadı." + ex.Message);
+                            YatirimTakip.Helpers.HataMesaji.Goster(ex, "Diske yazılamadı");
                         }
                     }
                     if (!ErrorMessage)
@@ -560,7 +560,7 @@ namespace YatirimTakip.Helpers
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show("PDF Oluşturulamadı." + ex.Message);
+                            YatirimTakip.Helpers.HataMesaji.Goster(ex, "PDF Oluşturulamadı");
                         }
                     }
                 }

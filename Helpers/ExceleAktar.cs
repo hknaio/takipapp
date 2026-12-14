@@ -78,7 +78,7 @@ namespace YatirimTakip.Helpers
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Hata: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                YatirimTakip.Helpers.HataMesaji.Goster(ex, "Hata");
             }
         }
 
@@ -140,7 +140,7 @@ namespace YatirimTakip.Helpers
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Hata: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                YatirimTakip.Helpers.HataMesaji.Goster(ex, "Hata");
             }
         }
 

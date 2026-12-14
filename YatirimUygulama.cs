@@ -231,7 +231,7 @@ namespace WinFormsApp1
                     txtHakedis.Text = txtHakedisMiktar.Text = string.Empty;
                 }
 
-                catch (Exception ex) { MessageBox.Show($"Hata.\n\nHata mesajı: {ex.Message}\n\n"); }
+                catch (Exception ex) { YatirimTakip.Helpers.HataMesaji.Goster(ex); }
 
             }
 
@@ -312,9 +312,9 @@ namespace WinFormsApp1
                             lblHakedisTahakkuk.Text = _proje.HakedisToplamTahakkuk.ToString();
                         }
                     }
-                    catch (Exception)
+                    catch (Exception hata)
                     {
-                        MessageBox.Show("Bir şeyler ters gitti. Lütfen tekrar deneyin.", "Hata");
+                        YatirimTakip.Helpers.HataMesaji.Goster(hata);
                     }
                 }
             }
@@ -370,9 +370,9 @@ namespace WinFormsApp1
 
                     }
                 }
-                catch (Exception)
+                catch (Exception hata)
                 {
-                    MessageBox.Show("Bir şeyler ters gitti. Lütfen tekrar deneyin.", "Hata");
+                    YatirimTakip.Helpers.HataMesaji.Goster(hata);
                 }
 
                 this.OnLoad(e);
@@ -409,7 +409,7 @@ namespace WinFormsApp1
                 _dbContext.SaveChanges();
                 this.Close();
             }
-            catch (Exception ex) { MessageBox.Show($"Hata.\n\nHata mesajı: {ex.Message}\n\n"); }
+            catch (Exception ex) { YatirimTakip.Helpers.HataMesaji.Goster(ex); }
 
         }
 
@@ -493,7 +493,7 @@ namespace WinFormsApp1
                 _dbContext.SaveChanges();
             }
 
-            catch (Exception ex) { MessageBox.Show($"Hata.\n\nHata mesajı: {ex.Message}\n\n"); }
+            catch (Exception ex) { YatirimTakip.Helpers.HataMesaji.Goster(ex); }
 
         }
 
@@ -531,7 +531,7 @@ namespace WinFormsApp1
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Hata: {ex.Message}", "Yükleme Başarısız", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                YatirimTakip.Helpers.HataMesaji.Goster(ex, "Hata");
             }
         }
 
@@ -572,7 +572,7 @@ namespace WinFormsApp1
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.InnerException + " " + "!!");
+                YatirimTakip.Helpers.HataMesaji.Goster(ex);
             }
         }
 
@@ -601,8 +601,7 @@ namespace WinFormsApp1
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Kayıt başarısız: {ex.Message}", "Hata",
-                               MessageBoxButtons.OK, MessageBoxIcon.Error);
+                YatirimTakip.Helpers.HataMesaji.Goster(ex, "Kayıt başarısız");
             }
         }
 
@@ -641,7 +640,7 @@ namespace WinFormsApp1
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.InnerException + " " + "!!");
+                YatirimTakip.Helpers.HataMesaji.Goster(ex);
             }
         }
 
@@ -705,8 +704,7 @@ namespace WinFormsApp1
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"İndirme başarısız: {ex.Message}", "Hata",
-                              MessageBoxButtons.OK, MessageBoxIcon.Error);
+                YatirimTakip.Helpers.HataMesaji.Goster(ex, "İndirme başarısız");
             }
         }
 
@@ -747,7 +745,7 @@ namespace WinFormsApp1
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Dosya kaydedilemedi: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                YatirimTakip.Helpers.HataMesaji.Goster(ex, "Dosya kaydedilemedi");
                 return false;
             }
         }
@@ -770,13 +768,13 @@ namespace WinFormsApp1
                         this.OnLoad(e);
                     }
                 }
-                catch (DirectoryNotFoundException ex)
+                catch (DirectoryNotFoundException)
                 {
-                    MessageBox.Show("Dosya yok..", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Bu kayda ait yüklenmiş dosya bulunamadı.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Hata..", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    YatirimTakip.Helpers.HataMesaji.Goster(ex, "Dosyalar açılamadı");
                 }
 
             }
@@ -814,11 +812,11 @@ namespace WinFormsApp1
             }
             catch (IOException ex)
             {
-                MessageBox.Show($"Dosya silinirken hata oluştu: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                YatirimTakip.Helpers.HataMesaji.Goster(ex, "Dosya silinirken hata oluştu");
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Beklenmeyen hata: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                YatirimTakip.Helpers.HataMesaji.Goster(ex, "Beklenmeyen hata");
             }
         }
 
@@ -854,11 +852,11 @@ namespace WinFormsApp1
             }
             catch (IOException ex)
             {
-                MessageBox.Show($"Dosya silinirken hata oluştu: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                YatirimTakip.Helpers.HataMesaji.Goster(ex, "Dosya silinirken hata oluştu");
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Beklenmeyen hata: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                YatirimTakip.Helpers.HataMesaji.Goster(ex, "Beklenmeyen hata");
             }
         }
 
@@ -894,9 +892,9 @@ namespace WinFormsApp1
                             dgAltImalat.Refresh();
                         }
                     }
-                    catch (Exception)
+                    catch (Exception hata)
                     {
-                        MessageBox.Show("Bir şeyler ters gitti. Lütfen tekrar deneyin.", "Hata");
+                        YatirimTakip.Helpers.HataMesaji.Goster(hata);
                     }
                 }
             }

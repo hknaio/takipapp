@@ -14,26 +14,16 @@ namespace WinFormsApp1
 
             // Yakalanmayan hatalarda program ham hata penceresiyle çökmesin; kullanıcıya anlaşılır mesaj verilsin
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-            Application.ThreadException += (s, e) => BeklenmeyenHata();
-            AppDomain.CurrentDomain.UnhandledException += (s, e) => BeklenmeyenHata();
+            Application.ThreadException += (s, e) => BeklenmeyenHata(e.Exception);
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => BeklenmeyenHata(e.ExceptionObject as Exception);
 
             Application.Run(new Form1());
         }
 
-        private static void BeklenmeyenHata()
+        private static void BeklenmeyenHata(Exception? ex)
         {
-            try
-            {
-                MessageBox.Show(
-                    "Beklenmeyen bir sorun oluştu. Yaptığınız işlemi yeniden deneyin. " +
-                    "Veritabanı bağlantısı kopmuş olabilir; ağ bağlantınızı kontrol edin. " +
-                    "Sorun devam ederse programı kapatıp yeniden açın ve sistem yöneticisine bildirin.",
-                    "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-            catch
-            {
-                // mesaj gösterilemiyorsa yapılacak bir şey yok
-            }
+            // Hata türüne göre anlaşılır mesaj gösterilir, ayrıntı yerel günlüğe yazılır
+            YatirimTakip.Helpers.HataMesaji.Goster(ex ?? new Exception("Bilinmeyen hata"), "Beklenmeyen bir sorun oluştu");
         }
     }
 }

@@ -96,9 +96,9 @@ namespace WinFormsApp1
                     }
 
                 }
-                catch (Exception)
+                catch (Exception hata)
                 {
-                    MessageBox.Show("Bir şeyler ters gitti. Lütfen tekrar deneyin.", "Hata");
+                    YatirimTakip.Helpers.HataMesaji.Goster(hata);
                 }
             }
 

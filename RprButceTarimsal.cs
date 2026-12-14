@@ -126,7 +126,7 @@ namespace WinFormsApp1
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Hata: {ex.Message}");
+                YatirimTakip.Helpers.HataMesaji.Goster(ex);
             }
         }
         private void button1_Click(object sender, EventArgs e)

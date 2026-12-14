@@ -52,7 +52,7 @@ namespace WinFormsApp1
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Hata.\n\nHata mesajı: {ex.Message}\n\n");
+                    YatirimTakip.Helpers.HataMesaji.Goster(ex);
                 }
 
                 this.Close();

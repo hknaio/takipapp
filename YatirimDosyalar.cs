@@ -67,8 +67,7 @@ namespace YatirimTakip
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"İndirme başarısız: {ex.Message}", "Hata",
-                              MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    YatirimTakip.Helpers.HataMesaji.Goster(ex, "İndirme başarısız");
                 }
             }
 
@@ -99,11 +98,11 @@ namespace YatirimTakip
                 }
                 catch (IOException ex)
                 {
-                    MessageBox.Show($"Dosya silinirken hata oluştu: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    YatirimTakip.Helpers.HataMesaji.Goster(ex, "Dosya silinirken hata oluştu");
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Beklenmeyen hata: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    YatirimTakip.Helpers.HataMesaji.Goster(ex, "Beklenmeyen hata");
                 }
             }
         }

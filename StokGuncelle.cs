@@ -27,7 +27,7 @@ namespace WinFormsApp1
                     _dbContext.Update(selected);
                     _dbContext.SaveChanges();
                 }
-                catch (Exception ex) { MessageBox.Show($"Hata.\n\nHata mesajı: {ex.Message}\n\n"); }
+                catch (Exception ex) { YatirimTakip.Helpers.HataMesaji.Goster(ex); }
 
                 this.Close();
             }

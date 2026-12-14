@@ -74,7 +74,7 @@ namespace YatirimTakip
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Hata.\n\nHata mesajı: {ex.Message}\n\n");
+                    YatirimTakip.Helpers.HataMesaji.Goster(ex);
                 }
             }
 
@@ -128,9 +128,9 @@ namespace YatirimTakip
                             PageDatagrid();
                         }
                     }
-                    catch (Exception)
+                    catch (Exception hata)
                     {
-                        MessageBox.Show("Bir şeyler ters gitti. Lütfen tekrar deneyin.", "Hata");
+                        YatirimTakip.Helpers.HataMesaji.Goster(hata);
                     }
                 }
             }

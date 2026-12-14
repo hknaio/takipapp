@@ -44,9 +44,9 @@ namespace WinFormsApp1
                     dataGridView1.Refresh();
                     ClearTexts();
                 }
-                catch (Exception)
+                catch (Exception hata)
                 {
-                    MessageBox.Show("Bir şeyler ters gitti. Lütfen tekrar deneyin.", "Hata");
+                    YatirimTakip.Helpers.HataMesaji.Goster(hata);
                 }
             }
 
@@ -106,9 +106,9 @@ namespace WinFormsApp1
                             dataGridView1.Refresh();
                         }
                     }
-                    catch (Exception)
+                    catch (Exception hata)
                     {
-                        MessageBox.Show("Bir şeyler ters gitti. Lütfen tekrar deneyin.", "Hata");
+                        YatirimTakip.Helpers.HataMesaji.Goster(hata);
                     }
                 }
             }
