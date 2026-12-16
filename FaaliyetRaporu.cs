@@ -202,9 +202,66 @@ namespace WinFormsApp1
                 f.Sum(i => i.miktar)
                 )).ToList();
 
-            finalList = finalList.Concat(butunIl).ToList();
+            // En alta tek satır: her imalat için bütün ilçelerde yapılan toplam iş sayısı
+            var isSayilari = IsSayilariniHesapla(yil, _toplamUygulamaList, purEmanets);
+            var isSayisiSatiri = new FaaliyetRapor(
+                "Yapılan İş Sayısı",
+                butunIl.Sum(i => i.isAdet),
+                isSayilari[0], isSayilari[1], isSayilari[2], isSayilari[3], isSayilari[4], isSayilari[5],
+                isSayilari[6], isSayilari[7], isSayilari[8], isSayilari[9], isSayilari[10], isSayilari[11],
+                isSayilari[12], isSayilari[13], isSayilari[14], isSayilari[15], isSayilari[16], isSayilari[17],
+                isSayilari[18],
+                0);
+
+            finalList = finalList.Concat(butunIl).Append(isSayisiSatiri).ToList();
 
             dataGridView1.DataSource = finalList;
+
+            // Son satır tam sayı biçiminde, kalın ve vurgulu görünür
+            var sonSatir = dataGridView1.Rows[dataGridView1.Rows.Count - 1];
+            for (int i = 1; i < sonSatir.Cells.Count; i++)
+                sonSatir.Cells[i].Style.Format = "N0";
+            sonSatir.Cells["Miktar"].Style.Format = ";;"; // bu satırda tutar yok, boş görünsün
+            sonSatir.DefaultCellStyle.Font = new Font(dataGridView1.Font, FontStyle.Bold);
+            sonSatir.DefaultCellStyle.BackColor = Color.FromArgb(255, 248, 225);
+        }
+
+        /// <summary>
+        /// Sütun sırasıyla (1. Kat ... Çevre Düzenleme) her imalat için yapılan iş sayısı:
+        /// yatırım programları (uygulaması olanlar), asfalt döküm yapılan programlar ve püremanet kayıtları.
+        /// </summary>
+        private double[] IsSayilariniHesapla(int yil, List<ToplamUygulama> programlar, List<PurEmanet> purEmanets)
+        {
+            string[] imalatlar =
+            {
+                "1.", "2.", "BSK", "Asfalt Bakım Onarım", "Kilitli Parke", "Stabilize", "Yol Onarım", "Menfez",
+                "İstinat Duvarı", "Köprü", "Reglaj", "Karla Mücadele", "Beton Yol", "Yeni Yol", "Spiral Boru",
+                "İçme Suyu, Kanalizasyon Hattı Yapım-Onarım Kazı Çalışması",
+                "Tarımsal Sulama Hattı Yapım-Onarım Kazı Çalışması", "Kaya Tahkimat", "Çevre Düzenleme İşleri"
+            };
+
+            // Asfalt dökümü yapılan programlar (rapordaki döküm filtresiyle aynı)
+            var dokumProgramlari = _dbContext.AsfaltDokums.Include(p => p.YatirimProgrami).Where(
+                    p => p.DokumBedeli != 0 && p.DokumTarihi.Year == yil && (p.YatirimProgrami.Imalat.Contains("BSK") || p.YatirimProgrami.Imalat.Contains("Asfalt Bakım Onarım")
+                                                 || p.YatirimProgrami.Imalat.Contains("1.") || p.YatirimProgrami.Imalat.Contains("2.")))
+                .Select(p => new { p.YatirimProgrami.ID, p.YatirimProgrami.Imalat })
+                .ToList();
+
+            var sonuc = new double[imalatlar.Length];
+            for (int i = 0; i < imalatlar.Length; i++)
+            {
+                var ad = imalatlar[i];
+
+                var programIdleri = programlar.Where(p => p.uygulama > 0 && p.imalat.Contains(ad)).Select(p => p.programId)
+                    .Concat(dokumProgramlari.Where(p => p.Imalat.Contains(ad)).Select(p => p.ID))
+                    .Distinct()
+                    .Count();
+
+                var puremanetAdedi = purEmanets.Count(p => p.Imalat.Isim.Contains(ad));
+
+                sonuc[i] = programIdleri + puremanetAdedi;
+            }
+            return sonuc;
         }
         private double AsfaltDokumBedel(int id)
         {
