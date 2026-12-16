@@ -222,7 +222,6 @@ namespace WinFormsApp1
             for (int i = 1; i < sonSatir.Cells.Count; i++)
                 sonSatir.Cells[i].Style.Format = "N0";
             sonSatir.Cells["IsAdet"].Style.Format = ";;"; // bu satırda adet boş görünsün
-            sonSatir.Cells["Miktar"].Style.Format = ";;"; // bu satırda tutar yok, boş görünsün
             sonSatir.DefaultCellStyle.Font = new Font(dataGridView1.Font, FontStyle.Bold);
             sonSatir.DefaultCellStyle.BackColor = Color.FromArgb(255, 248, 225);
         }
