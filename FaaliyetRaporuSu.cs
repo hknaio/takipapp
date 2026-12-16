@@ -136,6 +136,23 @@ namespace WinFormsApp1
 
                 ExceleAktar aktar = new();
                 aktar.AddTotalRowGeneric(dataGridView1);
+
+                // En alta "Yapılan İş Sayısı" satırı: her imalat için iş yapılan köy sayısı (aynı köy 1 kayıt)
+                int raporYili = Convert.ToInt32(cmbYil.Text);
+                var isSayisiKayitlari = projeler.SelectMany(p => p.Programis).Distinct()
+                    .Where(p => p.Yil == raporYili
+                        && (p.YatirimDurumu == Models.YatirimDurumu.Uygulandi || p.YatirimDurumu == Models.YatirimDurumu.Uygulaniyor)
+                        && p.Birim == "Su ve Kanalizasyon Hizmetleri")
+                    .Select(p => new FaaliyetIsSayisi.Kayit(p.Imalat, p.Ilce, p.Koy, "program" + p.ID))
+                    .ToList();
+
+                isSayisiKayitlari.AddRange(_dbContext.PurEmanets
+                    .Where(p => p.Tarih.Year == raporYili && p.Imalat.Mudurluk == "Su ve Kanalizasyon Hizmetleri")
+                    .Select(p => new { Imalat = p.Imalat.Isim, Ilce = p.Ilce.Adi, Koy = p.Koy.Adi, p.ID })
+                    .ToList()
+                    .Select(p => new FaaliyetIsSayisi.Kayit(p.Imalat, p.Ilce, p.Koy, "puremanet" + p.ID)));
+
+                FaaliyetIsSayisi.SatirEkle(dataGridView1, isSayisiKayitlari, purEmanets);
             }
             catch (Exception)
             {
