@@ -206,7 +206,7 @@ namespace WinFormsApp1
             var isSayilari = IsSayilariniHesapla(yil, projeler, purEmanets);
             var isSayisiSatiri = new FaaliyetRapor(
                 "Yapılan İş Sayısı",
-                butunIl.Sum(i => i.isAdet),
+                0,
                 isSayilari[0], isSayilari[1], isSayilari[2], isSayilari[3], isSayilari[4], isSayilari[5],
                 isSayilari[6], isSayilari[7], isSayilari[8], isSayilari[9], isSayilari[10], isSayilari[11],
                 isSayilari[12], isSayilari[13], isSayilari[14], isSayilari[15], isSayilari[16], isSayilari[17],
@@ -221,6 +221,7 @@ namespace WinFormsApp1
             var sonSatir = dataGridView1.Rows[dataGridView1.Rows.Count - 1];
             for (int i = 1; i < sonSatir.Cells.Count; i++)
                 sonSatir.Cells[i].Style.Format = "N0";
+            sonSatir.Cells["IsAdet"].Style.Format = ";;"; // bu satırda adet boş görünsün
             sonSatir.Cells["Miktar"].Style.Format = ";;"; // bu satırda tutar yok, boş görünsün
             sonSatir.DefaultCellStyle.Font = new Font(dataGridView1.Font, FontStyle.Bold);
             sonSatir.DefaultCellStyle.BackColor = Color.FromArgb(255, 248, 225);
