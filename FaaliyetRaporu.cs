@@ -8,7 +8,7 @@ namespace WinFormsApp1
 {
     internal record FaaliyetRapor(string ilce, double isAdet,double kat1, double kat2, double bsk, double asfaltOnarim ,double kilitliParke, double stabilize,
         double yolOnarim ,double menfez, double istinat, double kopru, double reglaj, double kar,double beton, double yeniYol,
-         double spiral, double icme, double tarim, double kaya, double diger, double miktar, double koySayisi = 0);
+         double spiral, double icme, double tarim, double kaya, double diger, double miktar, double koySayisi);
 
     public partial class FaaliyetRaporu : Form
     {
@@ -149,7 +149,8 @@ namespace WinFormsApp1
 
                     0,
                     
-                    t.Sum(t => t.DokumBedeli)
+                    t.Sum(t => t.DokumBedeli),
+                    0
                       )).ToList();
 
             toplamUygulamaGrouped = toplamUygulamaGrouped.Concat(onarimVeBsk).ToList();
@@ -176,7 +177,8 @@ namespace WinFormsApp1
                 f.Sum(i => i.tarim),
                 f.Sum(i => i.kaya),
                 f.Sum(i => i.diger),
-                f.Sum(i => i.miktar)
+                f.Sum(i => i.miktar),
+                0
                 )).ToList();
 
             var butunIl = finalList.GroupBy(f => 1).Select(f => new FaaliyetRapor(
@@ -201,7 +203,8 @@ namespace WinFormsApp1
                 f.Sum(i => i.tarim),
                 f.Sum(i => i.kaya),
                 f.Sum(i => i.diger),
-                f.Sum(i => i.miktar)
+                f.Sum(i => i.miktar),
+                0
                 )).ToList();
 
             // İş yapılan köy sayısı: püremanet + yatırım programı (seçili yıl, Yol birimi), ilçe içinde tekrarsız
