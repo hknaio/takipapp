@@ -34,7 +34,8 @@ namespace WinFormsApp1
 
             var purEmanets = _dbContext.PurEmanets
                 .Include(p => p.Imalat)
-                .Include(p => p.Ilce).Where(p => p.Tarih.Year == yil && p.Imalat.Mudurluk == "Yol ve Ulaşım Hizmetleri").ToList();
+                .Include(p => p.Ilce)
+                .Include(p => p.Koy).Where(p => p.Tarih.Year == yil && p.Imalat.Mudurluk == "Yol ve Ulaşım Hizmetleri").ToList();
 
             List<ToplamUygulama> _toplamUygulamaList = [];
 
@@ -204,7 +205,62 @@ namespace WinFormsApp1
 
             finalList = finalList.Concat(butunIl).ToList();
 
-            dataGridView1.DataSource = finalList;
+            // Tablo doldurulur: ilçe satırları, "Tümü" (toplam) satırı ve altında ilçe bazlı köy sayıları
+            dataGridView1.DataSource = null;
+            dataGridView1.Rows.Clear();
+
+            foreach (var f in finalList)
+            {
+                dataGridView1.Rows.Add(f.ilce, f.isAdet, f.kat1, f.kat2, f.bsk, f.asfaltOnarim, f.kilitliParke, f.stabilize,
+                    f.yolOnarim, f.menfez, f.istinat, f.kopru, f.reglaj, f.kar, f.beton, f.yeniYol,
+                    f.spiral, f.icme, f.tarim, f.kaya, f.diger, f.miktar);
+            }
+
+            KoySayilariniEkle(projeler, purEmanets, yil, finalList.Where(f => f.ilce != "Tümü").Select(f => f.ilce));
+        }
+
+        /// <summary>
+        /// Toplam satırının altına, her ilçe için püremanet ve yatırım programından gelen
+        /// iş yapılan köy sayısını (tekrarsız) yazar; en sonda tüm ilin köy sayısı gelir.
+        /// </summary>
+        private void KoySayilariniEkle(List<Proje> projeler, List<PurEmanet> purEmanets, int yil, IEnumerable<string> ilceler)
+        {
+            string yolBirimi = "Yol ve Ulaşım Hizmetleri";
+
+            // (ilçe, köy adı) çiftleri: yatırım programları (rapordaki yıl ve Yol birimi) + püremanetler
+            var koyler = new List<(string Ilce, string Koy)>();
+
+            foreach (var program in projeler.SelectMany(p => p.Programis).Distinct())
+            {
+                if (program.Yil == yil && program.Birim == yolBirimi)
+                    koyler.Add((program.Ilce, program.Koy));
+            }
+
+            foreach (var pur in purEmanets)
+                koyler.Add((pur.Ilce?.Adi ?? string.Empty, pur.Koy?.Adi ?? string.Empty));
+
+            var temiz = koyler
+                .Where(k => !string.IsNullOrWhiteSpace(k.Ilce) && !string.IsNullOrWhiteSpace(k.Koy))
+                .Select(k => (Ilce: k.Ilce.Trim(), Koy: k.Koy.Trim().ToLower(new System.Globalization.CultureInfo("tr-TR"))))
+                .Distinct()
+                .ToList();
+
+            void SatirEkle(string etiket, int adet, bool vurgula)
+            {
+                int index = dataGridView1.Rows.Add();
+                var satir = dataGridView1.Rows[index];
+                satir.Cells[0].Value = etiket;
+                satir.Cells[1].Value = adet;
+                satir.Cells[1].Style.Format = "N0";
+                satir.DefaultCellStyle.BackColor = Color.FromArgb(255, 248, 225);
+                if (vurgula)
+                    satir.DefaultCellStyle.Font = new Font(dataGridView1.Font, FontStyle.Bold);
+            }
+
+            foreach (var ilce in ilceler.OrderBy(i => i))
+                SatirEkle($"Köy Sayısı - {ilce}", temiz.Count(k => k.Ilce == ilce.Trim()), false);
+
+            SatirEkle("Köy Sayısı - Tümü", temiz.Count, true);
         }
         private double AsfaltDokumBedel(int id)
         {
