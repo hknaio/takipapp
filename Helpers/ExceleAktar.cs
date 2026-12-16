@@ -42,7 +42,8 @@ namespace YatirimTakip.Helpers
                                 for (int j = 0; j < dataGridView1.Columns.Count; j++)
                                 {
                                     var cell = worksheet.Cells[i + 2, j + 1];
-                                    cell.Value = dataGridView1.Rows[i].Cells[j].Value;
+                                    // ";;" biçimi, ekranda bilinçli olarak boş gösterilen hücreyi belirtir; Excel'e de boş yazılır
+                                    cell.Value = dataGridView1.Rows[i].Cells[j].Style.Format == ";;" ? null : dataGridView1.Rows[i].Cells[j].Value;
                                     string columnName = dataGridView1.Columns[j].Name;
 
                                     if (j > 0)
@@ -110,7 +111,8 @@ namespace YatirimTakip.Helpers
                                 for (int j = 0; j < dataGridView1.Columns.Count; j++)
                                 {
                                     var cell = worksheet.Cells[i + 2, j + 1];
-                                    cell.Value = dataGridView1.Rows[i].Cells[j].Value;
+                                    // ";;" biçimi, ekranda bilinçli olarak boş gösterilen hücreyi belirtir; Excel'e de boş yazılır
+                                    cell.Value = dataGridView1.Rows[i].Cells[j].Style.Format == ";;" ? null : dataGridView1.Rows[i].Cells[j].Value;
                                     string columnName = dataGridView1.Columns[j].Name;
 
                                     if (j > 0)
