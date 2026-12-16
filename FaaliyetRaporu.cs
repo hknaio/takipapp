@@ -8,7 +8,7 @@ namespace WinFormsApp1
 {
     internal record FaaliyetRapor(string ilce, double isAdet,double kat1, double kat2, double bsk, double asfaltOnarim ,double kilitliParke, double stabilize,
         double yolOnarim ,double menfez, double istinat, double kopru, double reglaj, double kar,double beton, double yeniYol,
-         double spiral, double icme, double tarim, double kaya, double diger, double miktar, double koySayisi);
+         double spiral, double icme, double tarim, double kaya, double diger, double miktar);
 
     public partial class FaaliyetRaporu : Form
     {
@@ -25,7 +25,6 @@ namespace WinFormsApp1
 
             for (int i = 1; i < dataGridView1.Columns.Count; i++)
                 dataGridView1.Columns[i].DefaultCellStyle.Format = "N2";
-            dataGridView1.Columns["KoySayisi"].DefaultCellStyle.Format = "N0";
         }
         private void btnGetir_Click(object sender, EventArgs e)
         {
@@ -35,8 +34,7 @@ namespace WinFormsApp1
 
             var purEmanets = _dbContext.PurEmanets
                 .Include(p => p.Imalat)
-                .Include(p => p.Ilce)
-                .Include(p => p.Koy).Where(p => p.Tarih.Year == yil && p.Imalat.Mudurluk == "Yol ve Ulaşım Hizmetleri").ToList();
+                .Include(p => p.Ilce).Where(p => p.Tarih.Year == yil && p.Imalat.Mudurluk == "Yol ve Ulaşım Hizmetleri").ToList();
 
             List<ToplamUygulama> _toplamUygulamaList = [];
 
@@ -82,8 +80,7 @@ namespace WinFormsApp1
                     t.Where(t => t.Imalat.Isim.Contains("Kaya Tahkimat")).Sum(t => t.Miktar),
                     t.Where(t => t.Imalat.Isim.Contains("Çevre Düzenleme İşleri")).Sum(t => t.Miktar),
                     double.IsNaN(t.Sum(t => t.Tutar)) ? 0 :
-                    t.Sum(t => t.Tutar),
-                    0
+                    t.Sum(t => t.Tutar)
                 ));
 
             var toplamUygulamaGrouped = _toplamUygulamaList.GroupBy(t => t.ilce).Select(t => new FaaliyetRapor
@@ -113,8 +110,7 @@ namespace WinFormsApp1
 
                     t.Where(t => t.imalat.Contains("Çevre Düzenleme İşleri")).Sum(t => t.uygulama),
                     double.IsNaN(t.Sum(t => t.oransalTahakkuk)) ? 0 : 
-                    t.Sum(t => t.oransalTahakkuk),
-                    0
+                    t.Sum(t => t.oransalTahakkuk)
                  )).ToList();
 
             toplamUygulamaGrouped = toplamUygulamaGrouped.Concat(puremanetsGrouped).ToList();
@@ -151,8 +147,7 @@ namespace WinFormsApp1
 
                     0,
                     
-                    t.Sum(t => t.DokumBedeli),
-                    0
+                    t.Sum(t => t.DokumBedeli)
                       )).ToList();
 
             toplamUygulamaGrouped = toplamUygulamaGrouped.Concat(onarimVeBsk).ToList();
@@ -179,8 +174,7 @@ namespace WinFormsApp1
                 f.Sum(i => i.tarim),
                 f.Sum(i => i.kaya),
                 f.Sum(i => i.diger),
-                f.Sum(i => i.miktar),
-                0
+                f.Sum(i => i.miktar)
                 )).ToList();
 
             var butunIl = finalList.GroupBy(f => 1).Select(f => new FaaliyetRapor(
@@ -205,25 +199,8 @@ namespace WinFormsApp1
                 f.Sum(i => i.tarim),
                 f.Sum(i => i.kaya),
                 f.Sum(i => i.diger),
-                f.Sum(i => i.miktar),
-                0
+                f.Sum(i => i.miktar)
                 )).ToList();
-
-            // İş yapılan köy sayısı: püremanet + yatırım programı (seçili yıl, Yol birimi), ilçe içinde tekrarsız
-            var trCulture = new System.Globalization.CultureInfo("tr-TR");
-            var koyKayitlari = projeler.SelectMany(p => p.Programis).Distinct()
-                .Where(p => p.Yil == yil && p.Birim == "Yol ve Ulaşım Hizmetleri")
-                .Select(p => (Ilce: p.Ilce, Koy: p.Koy))
-                .Concat(purEmanets.Select(p => (Ilce: p.Ilce?.Adi, Koy: p.Koy?.Adi)))
-                .Where(k => !string.IsNullOrWhiteSpace(k.Ilce) && !string.IsNullOrWhiteSpace(k.Koy))
-                .Select(k => (Ilce: k.Ilce.Trim(), Koy: k.Koy.Trim().ToLower(trCulture)))
-                .Distinct()
-                .ToList();
-
-            finalList = finalList
-                .Select(f => f with { koySayisi = koyKayitlari.Count(k => string.Equals(k.Ilce, f.ilce?.Trim(), StringComparison.OrdinalIgnoreCase)) })
-                .ToList();
-            butunIl = butunIl.Select(f => f with { koySayisi = koyKayitlari.Count }).ToList();
 
             finalList = finalList.Concat(butunIl).ToList();
 
