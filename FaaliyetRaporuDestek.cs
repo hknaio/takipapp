@@ -102,12 +102,22 @@ namespace WinFormsApp1
                         dinamikVeri.Add(expando);
                     }
 
+                    // İş türü başlıklarında ölçü birimi gösterilir: "Menfez (ad)"
+                    var birimler = _dbContext.Imalats
+                        .AsNoTracking()
+                        .Select(i => new { i.Isim, i.Birim })
+                        .ToList()
+                        .Where(i => !string.IsNullOrWhiteSpace(i.Birim))
+                        .GroupBy(i => i.Isim)
+                        .ToDictionary(g => g.Key, g => g.First().Birim.Trim());
+
                     dataGridView1.Columns.Clear();
                     dataGridView1.Columns.Add("Ilce", "İlçe");
 
                     foreach (var puremanet in purEmanets)
                     {
-                        dataGridView1.Columns.Add(puremanet, puremanet);
+                        string baslik = birimler.TryGetValue(puremanet, out var birim) ? $"{puremanet} ({birim})" : puremanet;
+                        dataGridView1.Columns.Add(puremanet, baslik);
                     }
 
                     foreach (dynamic veri in dinamikVeri)
