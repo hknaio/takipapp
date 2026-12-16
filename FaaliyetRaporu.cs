@@ -203,7 +203,7 @@ namespace WinFormsApp1
                 )).ToList();
 
             // En alta tek satır: her imalat için bütün ilçelerde yapılan toplam iş sayısı
-            var isSayilari = IsSayilariniHesapla(yil, _toplamUygulamaList, purEmanets);
+            var isSayilari = IsSayilariniHesapla(yil, projeler, purEmanets);
             var isSayisiSatiri = new FaaliyetRapor(
                 "Yapılan İş Sayısı",
                 butunIl.Sum(i => i.isAdet),
@@ -228,9 +228,9 @@ namespace WinFormsApp1
 
         /// <summary>
         /// Sütun sırasıyla (1. Kat ... Çevre Düzenleme) her imalat için yapılan iş sayısı:
-        /// yatırım programları (uygulaması olanlar), asfalt döküm yapılan programlar ve püremanet kayıtları.
+        /// projeye eklenmiş ve durumu Uygulanıyor/Uygulandı olan yatırım programları ile püremanet kayıtları.
         /// </summary>
-        private double[] IsSayilariniHesapla(int yil, List<ToplamUygulama> programlar, List<PurEmanet> purEmanets)
+        private double[] IsSayilariniHesapla(int yil, List<Proje> projeler, List<PurEmanet> purEmanets)
         {
             string[] imalatlar =
             {
@@ -240,26 +240,19 @@ namespace WinFormsApp1
                 "Tarımsal Sulama Hattı Yapım-Onarım Kazı Çalışması", "Kaya Tahkimat", "Çevre Düzenleme İşleri"
             };
 
-            // Asfalt dökümü yapılan programlar (rapordaki döküm filtresiyle aynı)
-            var dokumProgramlari = _dbContext.AsfaltDokums.Include(p => p.YatirimProgrami).Where(
-                    p => p.DokumBedeli != 0 && p.DokumTarihi.Year == yil && (p.YatirimProgrami.Imalat.Contains("BSK") || p.YatirimProgrami.Imalat.Contains("Asfalt Bakım Onarım")
-                                                 || p.YatirimProgrami.Imalat.Contains("1.") || p.YatirimProgrami.Imalat.Contains("2.")))
-                .Select(p => new { p.YatirimProgrami.ID, p.YatirimProgrami.Imalat })
+            // Projeye eklenmiş, seçili yıla ait ve durumu Uygulanıyor veya Uygulandı olan programlar
+            var programlar = projeler.SelectMany(p => p.Programis).Distinct()
+                .Where(p => p.Yil == yil
+                    && (p.YatirimDurumu == YatirimDurumu.Uygulaniyor || p.YatirimDurumu == YatirimDurumu.Uygulandi))
                 .ToList();
 
             var sonuc = new double[imalatlar.Length];
             for (int i = 0; i < imalatlar.Length; i++)
             {
                 var ad = imalatlar[i];
-
-                var programIdleri = programlar.Where(p => p.uygulama > 0 && p.imalat.Contains(ad)).Select(p => p.programId)
-                    .Concat(dokumProgramlari.Where(p => p.Imalat.Contains(ad)).Select(p => p.ID))
-                    .Distinct()
-                    .Count();
-
+                var programAdedi = programlar.Count(p => p.Imalat != null && p.Imalat.Contains(ad));
                 var puremanetAdedi = purEmanets.Count(p => p.Imalat.Isim.Contains(ad));
-
-                sonuc[i] = programIdleri + puremanetAdedi;
+                sonuc[i] = programAdedi + puremanetAdedi;
             }
             return sonuc;
         }
