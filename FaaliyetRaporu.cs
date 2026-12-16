@@ -82,7 +82,8 @@ namespace WinFormsApp1
                     t.Where(t => t.Imalat.Isim.Contains("Kaya Tahkimat")).Sum(t => t.Miktar),
                     t.Where(t => t.Imalat.Isim.Contains("Çevre Düzenleme İşleri")).Sum(t => t.Miktar),
                     double.IsNaN(t.Sum(t => t.Tutar)) ? 0 :
-                    t.Sum(t => t.Tutar)
+                    t.Sum(t => t.Tutar),
+                    0
                 ));
 
             var toplamUygulamaGrouped = _toplamUygulamaList.GroupBy(t => t.ilce).Select(t => new FaaliyetRapor
@@ -112,7 +113,8 @@ namespace WinFormsApp1
 
                     t.Where(t => t.imalat.Contains("Çevre Düzenleme İşleri")).Sum(t => t.uygulama),
                     double.IsNaN(t.Sum(t => t.oransalTahakkuk)) ? 0 : 
-                    t.Sum(t => t.oransalTahakkuk)
+                    t.Sum(t => t.oransalTahakkuk),
+                    0
                  )).ToList();
 
             toplamUygulamaGrouped = toplamUygulamaGrouped.Concat(puremanetsGrouped).ToList();
