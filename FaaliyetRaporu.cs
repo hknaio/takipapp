@@ -34,8 +34,7 @@ namespace WinFormsApp1
 
             var purEmanets = _dbContext.PurEmanets
                 .Include(p => p.Imalat)
-                .Include(p => p.Ilce)
-                .Include(p => p.Koy).Where(p => p.Tarih.Year == yil && p.Imalat.Mudurluk == "Yol ve Ulaşım Hizmetleri").ToList();
+                .Include(p => p.Ilce).Where(p => p.Tarih.Year == yil && p.Imalat.Mudurluk == "Yol ve Ulaşım Hizmetleri").ToList();
 
             List<ToplamUygulama> _toplamUygulamaList = [];
 
@@ -227,18 +226,9 @@ namespace WinFormsApp1
             sonSatir.DefaultCellStyle.BackColor = Color.FromArgb(255, 248, 225);
         }
 
-        private static string KoyAnahtari(string ilce, string koy, string yedek)
-        {
-            if (string.IsNullOrWhiteSpace(koy))
-                return yedek; // köy bilgisi girilmemişse kayıt tek başına sayılır
-            var tr = new System.Globalization.CultureInfo("tr-TR");
-            return (ilce ?? string.Empty).Trim().ToLower(tr) + "|" + koy.Trim().ToLower(tr);
-        }
-
         /// <summary>
         /// Sütun sırasıyla (1. Kat ... Çevre Düzenleme) her imalat için yapılan iş sayısı:
-        /// projeye eklenmiş ve durumu Uygulanıyor/Uygulandı olan yatırım programları ile püremanet kayıtlarının
-        /// iş yaptığı köyler (her köy bir kez).
+        /// projeye eklenmiş ve durumu Uygulanıyor/Uygulandı olan yatırım programları ile püremanet kayıtları.
         /// </summary>
         private double[] IsSayilariniHesapla(int yil, List<Proje> projeler, List<PurEmanet> purEmanets)
         {
@@ -260,16 +250,9 @@ namespace WinFormsApp1
             for (int i = 0; i < imalatlar.Length; i++)
             {
                 var ad = imalatlar[i];
-
-                // Her köy 1 kayıt: aynı ilçedeki aynı köy, kaç program/püremanet olursa olsun bir kez sayılır
-                var koyler = programlar.Where(p => p.Imalat != null && p.Imalat.Contains(ad))
-                    .Select(p => KoyAnahtari(p.Ilce, p.Koy, "program" + p.ID))
-                    .Concat(purEmanets.Where(p => p.Imalat.Isim.Contains(ad))
-                        .Select(p => KoyAnahtari(p.Ilce?.Adi, p.Koy?.Adi, "puremanet" + p.ID)))
-                    .Distinct()
-                    .Count();
-
-                sonuc[i] = koyler;
+                var programAdedi = programlar.Count(p => p.Imalat != null && p.Imalat.Contains(ad));
+                var puremanetAdedi = purEmanets.Count(p => p.Imalat.Isim.Contains(ad));
+                sonuc[i] = programAdedi + puremanetAdedi;
             }
             return sonuc;
         }
