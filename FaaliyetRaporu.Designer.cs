@@ -53,6 +53,7 @@
             Kaya = new DataGridViewTextBoxColumn();
             Diger = new DataGridViewTextBoxColumn();
             Miktar = new DataGridViewTextBoxColumn();
+            KoySayisi = new DataGridViewTextBoxColumn();
             cmbYil = new ComboBox();
             btnGetir = new Button();
             button1 = new Button();
@@ -77,7 +78,7 @@
             dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
             dataGridView1.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Columns.AddRange(new DataGridViewColumn[] { Ilce, IsAdet, Kat1, Kat2, BSK, AsfaltOnarim, KilitliParke, Stabilize, YolOnarim, Menfez, Istinat, Kopru, Reglaj, Kar, Beton, YeniYol, Spiral, Icme, Tarimsal, Kaya, Diger, Miktar });
+            dataGridView1.Columns.AddRange(new DataGridViewColumn[] { Ilce, IsAdet, Kat1, Kat2, BSK, AsfaltOnarim, KilitliParke, Stabilize, YolOnarim, Menfez, Istinat, Kopru, Reglaj, Kar, Beton, YeniYol, Spiral, Icme, Tarimsal, Kaya, Diger, Miktar, KoySayisi });
             dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = SystemColors.Window;
             dataGridViewCellStyle2.Font = new Font("Segoe UI", 9F);
@@ -275,6 +276,14 @@
             Miktar.Name = "Miktar";
             Miktar.ReadOnly = true;
             // 
+            // KoySayisi
+            // 
+            KoySayisi.DataPropertyName = "koySayisi";
+            KoySayisi.HeaderText = "İş Yapılan Köy Sayısı";
+            KoySayisi.MinimumWidth = 8;
+            KoySayisi.Name = "KoySayisi";
+            KoySayisi.ReadOnly = true;
+            // 
             // cmbYil
             // 
             cmbYil.FormattingEnabled = true;
@@ -354,5 +363,6 @@
         private DataGridViewTextBoxColumn Kaya;
         private DataGridViewTextBoxColumn Diger;
         private DataGridViewTextBoxColumn Miktar;
+        private DataGridViewTextBoxColumn KoySayisi;
     }
 }
