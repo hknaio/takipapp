@@ -17,6 +17,9 @@ namespace WinFormsApp1
         private void RprButce_Load(object sender, EventArgs e)
         {
             _dbContext = new AppDbContext();
+
+            // Sütunlar rapor getirilince veritabanındaki imalatlara göre oluşturulur; açılışta boş görünür
+            dataGridView1.Columns.Clear();
         }
 
         private void btnGetir_Click(object sender, EventArgs e)

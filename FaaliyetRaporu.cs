@@ -18,6 +18,9 @@ namespace WinFormsApp1
         {
             _dbContext = new AppDbContext();
             _dbContext.AsfaltDokums.Load();
+
+            // Sütunlar rapor getirilince veritabanındaki imalatlara göre oluşturulur; açılışta boş görünür
+            dataGridView1.Columns.Clear();
         }
         private void btnGetir_Click(object sender, EventArgs e)
         {
