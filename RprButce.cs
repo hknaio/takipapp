@@ -6,9 +6,6 @@ using YatirimTakip.Helpers;
 namespace WinFormsApp1
 {
     internal record ToplamUygulama(int programId,string ilce, string imalat, double tahakkkuk, double toplamUygulama, double uygulama, double oransalTahakkuk);
-    internal record IlceButce(string ilce, double kat1, double kat2, double bsk, double asfaltOnarim, double kilitliParke, double stabilize,
-        double yolOnarim, double menfez, double istinat, double kopru, double reglaj, double kar, double beton, double yeniYol,
-         double spiral, double icme, double tarim, double kaya, double diger);
     public partial class RprButce : Form
     {
         private AppDbContext _dbContext;
@@ -20,11 +17,25 @@ namespace WinFormsApp1
         private void RprButce_Load(object sender, EventArgs e)
         {
             _dbContext = new AppDbContext();
-            for (int i = 1; i < dataGridView1.Columns.Count; i++)
-                dataGridView1.Columns[i].DefaultCellStyle.Format = "N2";
         }
 
         private void btnGetir_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                RaporuHazirla();
+            }
+            catch (Exception ex)
+            {
+                HataMesaji.Goster(ex);
+            }
+        }
+
+        /// <summary>
+        /// Yol şubesi bütçe takip raporu. İmalat sütunları veritabanından dinamik oluşur.
+        /// Her hücre: programın hakediş payı + püremanet tutarı + (asfalt imalatlarında) döküm bedeli.
+        /// </summary>
+        private void RaporuHazirla()
         {
             var yil = Convert.ToInt32(cmbYil.Text);
 
@@ -32,162 +43,77 @@ namespace WinFormsApp1
 
             var purEmanets = _dbContext.PurEmanets
                 .Include(p => p.Imalat)
-                .Include(p => p.Ilce).Where(p => p.Tarih.Year == yil).ToList();
+                .Include(p => p.Ilce).Where(p => p.Tarih.Year == yil && p.Imalat.Mudurluk == YolRapor.Mudurluk).ToList();
 
-            List<ToplamUygulama> _toplamUygulamaList = [];
+            var dokumler = _dbContext.AsfaltDokums.Include(p => p.YatirimProgrami).Where(
+                      p => p.DokumBedeli != 0 && p.DokumTarihi.Year == yil && (p.YatirimProgrami.Imalat.Contains("BSK") || p.YatirimProgrami.Imalat.Contains("Asfalt Bakım Onarım")
+                                                   || p.YatirimProgrami.Imalat.Contains("1.") || p.YatirimProgrami.Imalat.Contains("2.")))
+                      .ToList();
 
+            var tutarlar = new Dictionary<(string Ilce, string Imalat), double>(); // ilçe + imalat -> tutar
 
             foreach (var item in projeler)
             {
-                var list = item.Programis.Select(s => new ToplamUygulama
-                 (
-                    s.ID,
-                     s.Ilce,
-                     s.Imalat,
-                     item.HakedisToplamTahakkuk,
-                     item.Programis.Sum(p => p.Uygulama),
-                     s.Uygulama,
-                    double.IsNaN((s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisToplamTahakkuk)) ? 0 :
-                    (s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisToplamTahakkuk)
-                    + AsfaltDokumBedel(s.ID)
-                 )).ToList();
+                var projeToplamUygulama = item.Programis.Sum(p => p.Uygulama);
 
-                _toplamUygulamaList.AddRange(list);
+                foreach (var s in item.Programis)
+                {
+                    if (string.IsNullOrWhiteSpace(s.Ilce) || string.IsNullOrWhiteSpace(s.Imalat) || s.Birim != YolRapor.Mudurluk)
+                        continue;
+
+                    var pay = s.Uygulama / projeToplamUygulama * item.HakedisToplamTahakkuk;
+                    var tutar = double.IsNaN(pay) ? 0 : pay + AsfaltDokumBedel(s.ID);
+
+                    YolRapor.Ekle(tutarlar, (s.Ilce, s.Imalat), tutar);
+                }
             }
 
-            var toplamUygulamaGrouped = _toplamUygulamaList.GroupBy(t => t.ilce).Select(t => new IlceButce
-                 (
-                    t.Key,
-                    t.Where(t => t.imalat.Contains("1.")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("2.")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("BSK")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Asfalt Bakım Onarım")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Kilitli Parke")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Stabilize")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Yol Onarım")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Menfez")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("İstinat Duvarı")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Köprü")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Reglaj")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Karla Mücadele")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Beton Yol")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Yeni Yol")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Spiral Boru")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("İçme Suyu, Kanalizasyon Hattı Yapım-Onarım Kazı Çalışması")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Tarımsal Sulama Hattı Yapım-Onarım Kazı Çalışması")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Kaya Tahkimat")).Sum(t => t.oransalTahakkuk),
-                    t.Where(t => t.imalat.Contains("Çevre Düzenleme İşleri")).Sum(t => t.oransalTahakkuk)
-                 )).ToList();
+            foreach (var p in purEmanets)
+            {
+                if (string.IsNullOrWhiteSpace(p.Ilce?.Adi))
+                    continue;
 
-            var puremanetsGrouped = purEmanets.GroupBy(p => p.Ilce).Select(t => new IlceButce
-              (
-                   t.Key.Adi,
-                   t.Where(t => t.Imalat.Isim.Contains("1.")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("2.")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("BSK")).Sum(t => t.Tutar),                   
-                   t.Where(t => t.Imalat.Isim.Contains("Asfalt Bakım Onarım")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("Kilitli Parke")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("Stabilize")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("Yol Onarım")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("Menfez")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("İstinat Duvarı")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("Köprü")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("Reglaj")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("Karla Mücadele")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("Beton Yol")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("Yeni Yol")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("Spiral Boru")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("İçme Suyu, Kanalizasyon Hattı Yapım-Onarım Kazı Çalışması")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("Tarımsal Sulama Hattı Yapım-Onarım Kazı Çalışması")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("Kaya Tahkimat")).Sum(t => t.Tutar),
-                   t.Where(t => t.Imalat.Isim.Contains("Çevre Düzenleme İşleri")).Sum(t => t.Tutar)
-               ));
+                YolRapor.Ekle(tutarlar, (p.Ilce.Adi, p.Imalat.Isim), YolRapor.Temiz(p.Tutar));
+            }
 
-            toplamUygulamaGrouped = toplamUygulamaGrouped.Concat(puremanetsGrouped).ToList();
+            foreach (var d in dokumler)
+            {
+                if (string.IsNullOrWhiteSpace(d.YatirimProgrami?.Ilce))
+                    continue;
 
-            var onarimVeBsk = _dbContext.AsfaltDokums.Include(p => p.YatirimProgrami).Where(
-                      p => p.DokumBedeli != 0 && p.DokumTarihi.Year == yil && (p.YatirimProgrami.Imalat.Contains("BSK") || p.YatirimProgrami.Imalat.Contains("Asfalt Bakım Onarım")
-                                                   || p.YatirimProgrami.Imalat.Contains("1.") || p.YatirimProgrami.Imalat.Contains("2.")))
-                      .GroupBy(p => new { ilce = p.YatirimProgrami.Ilce })
-                      .Select(t => new IlceButce
-                      (
-                          t.Key.ilce,
-                    t.Where(t => t.YatirimProgrami.Imalat.Contains("1.")).Sum(t => t.DokumBedeli),
-                    t.Where(t => t.YatirimProgrami.Imalat.Contains("2.")).Sum(t => t.DokumBedeli),
-                    t.Where(t => t.YatirimProgrami.Imalat.Contains("BSK")).Sum(t => t.DokumBedeli),
-                    t.Where(t => t.YatirimProgrami.Imalat.Contains("Asfalt Bakım Onarım")).Sum(t => t.DokumBedeli),
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
+                YolRapor.Ekle(tutarlar, (d.YatirimProgrami.Ilce, d.YatirimProgrami.Imalat), d.DokumBedeli);
+            }
 
-                    0,
-                    0,
-                   
-                    0,
-                    0,
+            var imalatlar = YolRapor.SutunlariSirala(_dbContext, tutarlar.Keys.Select(k => k.Imalat));
+            var ilceAdlari = tutarlar.Keys.Select(k => k.Ilce).Distinct().OrderBy(a => a).ToList();
 
-                    0,
-                    0,
-                    0,
-                    0
-                      )).ToList();
+            // Sütunlar: İlçe | imalatlar...
+            dataGridView1.DataSource = null;
+            dataGridView1.Columns.Clear();
+            dataGridView1.Rows.Clear();
+            dataGridView1.Columns.Add("Ilce", "İlçe");
+            foreach (var imalat in imalatlar)
+                dataGridView1.Columns.Add(imalat, imalat);
+            for (int i = 1; i < dataGridView1.Columns.Count; i++)
+                dataGridView1.Columns[i].DefaultCellStyle.Format = "N2";
 
-            toplamUygulamaGrouped = toplamUygulamaGrouped.Concat(onarimVeBsk).ToList();
+            foreach (var ilce in ilceAdlari)
+            {
+                var degerler = new object[dataGridView1.Columns.Count];
+                degerler[0] = ilce;
+                for (int i = 0; i < imalatlar.Count; i++)
+                    degerler[i + 1] = tutarlar.TryGetValue((ilce, imalatlar[i]), out var t) ? YolRapor.Temiz(t) : 0;
+                dataGridView1.Rows.Add(degerler);
+            }
 
-            var toplam = toplamUygulamaGrouped.GroupBy(f => 1).Select(s => new IlceButce(
-                "Tümü",
-                double.IsNaN(s.Sum(i => i.kat1)) ? 0 : s.Sum(i => i.kat1),
-                double.IsNaN(s.Sum(i => i.kat2)) ? 0 : s.Sum(i => i.kat2),
-                double.IsNaN(s.Sum(i => i.bsk)) ? 0 : s.Sum(i => i.bsk),
-                double.IsNaN(s.Sum(i => i.asfaltOnarim)) ? 0 : s.Sum(i => i.asfaltOnarim),
-                double.IsNaN(s.Sum(i => i.kilitliParke)) ? 0 : s.Sum(i => i.kilitliParke),
-                double.IsNaN(s.Sum(i => i.stabilize)) ? 0 : s.Sum(i => i.stabilize),
-                double.IsNaN(s.Sum(i => i.yolOnarim)) ? 0 : s.Sum(i => i.yolOnarim),
-                double.IsNaN(s.Sum(i => i.menfez)) ? 0 : s.Sum(i => i.menfez),
-                double.IsNaN(s.Sum(i => i.istinat)) ? 0 : s.Sum(i => i.istinat),
-                double.IsNaN(s.Sum(i => i.kopru)) ? 0 : s.Sum(i => i.kopru),
-                double.IsNaN(s.Sum(i => i.reglaj)) ? 0 : s.Sum(i => i.reglaj),
-                double.IsNaN(s.Sum(i => i.kar)) ? 0 : s.Sum(i => i.kar),
-                double.IsNaN(s.Sum(i => i.beton)) ? 0 : s.Sum(i => i.beton),
-                double.IsNaN(s.Sum(i => i.yeniYol)) ? 0 : s.Sum(i => i.yeniYol),
-                double.IsNaN(s.Sum(i => i.spiral)) ? 0 : s.Sum(i => i.spiral),
-                double.IsNaN(s.Sum(i => i.icme)) ? 0 : s.Sum(i => i.icme),
-                double.IsNaN(s.Sum(i => i.tarim)) ? 0 : s.Sum(i => i.tarim),
-                double.IsNaN(s.Sum(i => i.kaya)) ? 0 : s.Sum(i => i.kaya),
-                double.IsNaN(s.Sum(i => i.diger)) ? 0 : s.Sum(i => i.diger)
-                ));
-
-            var finalList = toplamUygulamaGrouped.GroupBy(f => f.ilce).Select(s => new IlceButce
-            (
-                s.Key,
-                double.IsNaN(s.Sum(i => i.kat1)) ? 0 : s.Sum(i => i.kat1),
-                double.IsNaN(s.Sum(i => i.kat2)) ? 0 : s.Sum(i => i.kat2),
-                double.IsNaN(s.Sum(i => i.bsk)) ? 0 : s.Sum(i => i.bsk),
-                double.IsNaN(s.Sum(i => i.asfaltOnarim)) ? 0 : s.Sum(i => i.asfaltOnarim),
-                double.IsNaN(s.Sum(i => i.kilitliParke)) ? 0 : s.Sum(i => i.kilitliParke),
-                double.IsNaN(s.Sum(i => i.stabilize)) ? 0 : s.Sum(i => i.stabilize),
-                double.IsNaN(s.Sum(i => i.yolOnarim)) ? 0 : s.Sum(i => i.yolOnarim),
-                double.IsNaN(s.Sum(i => i.menfez)) ? 0 : s.Sum(i => i.menfez),
-                double.IsNaN(s.Sum(i => i.istinat)) ? 0 : s.Sum(i => i.istinat),
-                double.IsNaN(s.Sum(i => i.kopru)) ? 0 : s.Sum(i => i.kopru),
-                double.IsNaN(s.Sum(i => i.reglaj)) ? 0 : s.Sum(i => i.reglaj),
-                double.IsNaN(s.Sum(i => i.kar)) ? 0 : s.Sum(i => i.kar),
-                double.IsNaN(s.Sum(i => i.beton)) ? 0 : s.Sum(i => i.beton),
-                double.IsNaN(s.Sum(i => i.yeniYol)) ? 0 : s.Sum(i => i.yeniYol),
-                double.IsNaN(s.Sum(i => i.spiral)) ? 0 : s.Sum(i => i.spiral),
-                double.IsNaN(s.Sum(i => i.icme)) ? 0 : s.Sum(i => i.icme),
-                double.IsNaN(s.Sum(i => i.tarim)) ? 0 : s.Sum(i => i.tarim),
-                double.IsNaN(s.Sum(i => i.kaya)) ? 0 : s.Sum(i => i.kaya),
-                double.IsNaN(s.Sum(i => i.diger)) ? 0 : s.Sum(i => i.diger)
-             )).ToList();
-
-            finalList.AddRange(toplam);
-
-            dataGridView1.DataSource = finalList;
+            // "Tümü" satırı en altta
+            var toplamlar = new object[dataGridView1.Columns.Count];
+            toplamlar[0] = "Tümü";
+            for (int c = 1; c < toplamlar.Length; c++)
+                toplamlar[c] = dataGridView1.Rows.Cast<DataGridViewRow>().Where(r => !r.IsNewRow).Sum(r => Convert.ToDouble(r.Cells[c].Value ?? 0));
+            int tumuIndex = dataGridView1.Rows.Add(toplamlar);
+            dataGridView1.Rows[tumuIndex].DefaultCellStyle.BackColor = Color.LightGray;
+            dataGridView1.Rows[tumuIndex].DefaultCellStyle.Font = new Font(dataGridView1.Font, FontStyle.Bold);
         }
 
         private double AsfaltDokumBedel(int id)

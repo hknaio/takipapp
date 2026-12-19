@@ -13,8 +13,8 @@ namespace YatirimTakip.Helpers
         /// <param name="Yedek">Köy adı boşsa kaydın kendisini ayırt eden anahtar</param>
         internal record Kayit(string Imalat, string Ilce, string Koy, string Yedek);
 
-        /// <summary>İlk sütun etiket, 1..imalatlar.Count arası sütunlar imalat sütunlarıdır.</summary>
-        internal static void SatirEkle(DataGridView grid, IEnumerable<Kayit> kayitlar, IList<string> imalatlar)
+        /// <summary>İlk sütun etiket; imalat sütunları ilkImalatSutunu sütunundan başlar (varsayılan 1).</summary>
+        internal static void SatirEkle(DataGridView grid, IEnumerable<Kayit> kayitlar, IList<string> imalatlar, int ilkImalatSutunu = 1)
         {
             var tr = new CultureInfo("tr-TR");
             var liste = kayitlar.Where(k => k.Imalat != null).ToList();
@@ -32,8 +32,8 @@ namespace YatirimTakip.Helpers
                     .Distinct()
                     .Count();
 
-                satir.Cells[i + 1].Value = adet;
-                satir.Cells[i + 1].Style.Format = "N0";
+                satir.Cells[i + ilkImalatSutunu].Value = adet;
+                satir.Cells[i + ilkImalatSutunu].Style.Format = "N0";
             }
 
             satir.DefaultCellStyle.BackColor = Color.FromArgb(255, 248, 225);

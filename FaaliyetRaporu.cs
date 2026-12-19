@@ -6,10 +6,6 @@ using WinFormsApp1.Models;
 
 namespace WinFormsApp1
 {
-    internal record FaaliyetRapor(string ilce, double isAdet,double kat1, double kat2, double bsk, double asfaltOnarim ,double kilitliParke, double stabilize,
-        double yolOnarim ,double menfez, double istinat, double kopru, double reglaj, double kar,double beton, double yeniYol,
-         double spiral, double icme, double tarim, double kaya, double diger, double miktar);
-
     public partial class FaaliyetRaporu : Form
     {
         private AppDbContext _dbContext;
@@ -22,11 +18,26 @@ namespace WinFormsApp1
         {
             _dbContext = new AppDbContext();
             _dbContext.AsfaltDokums.Load();
-
-            for (int i = 1; i < dataGridView1.Columns.Count; i++)
-                dataGridView1.Columns[i].DefaultCellStyle.Format = "N2";
         }
         private void btnGetir_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                RaporuHazirla();
+            }
+            catch (Exception ex)
+            {
+                HataMesaji.Goster(ex);
+            }
+        }
+
+        /// <summary>
+        /// Yol şubesi faaliyet raporu. İmalat sütunları sabit değildir: seçili yılda püremanet veya
+        /// yatırım programında geçen Yol imalatlarına göre veritabanından dinamik oluşur.
+        /// Asfalt istisnaları korunur: 1. Kat, 2. Kat ve BSK'da projedeki uygulama sayılmaz,
+        /// miktar asfalt döküm mesafesinden gelir; Asfalt Bakım Onarım'a döküm mesafesi eklenir.
+        /// </summary>
+        private void RaporuHazirla()
         {
             var yil = Convert.ToInt32(cmbYil.Text);
 
@@ -34,245 +45,125 @@ namespace WinFormsApp1
 
             var purEmanets = _dbContext.PurEmanets
                 .Include(p => p.Imalat)
-                .Include(p => p.Ilce)
-                .Include(p => p.Koy).Where(p => p.Tarih.Year == yil && p.Imalat.Mudurluk == "Yol ve Ulaşım Hizmetleri").ToList();
+                .Include(p => p.Ilce).Where(p => p.Tarih.Year == yil && p.Imalat.Mudurluk == YolRapor.Mudurluk).ToList();
 
-            List<ToplamUygulama> _toplamUygulamaList = [];
-
-            foreach (var item in projeler)
-            {
-                var list = item.Programis.Select(s => new ToplamUygulama
-                 (
-                    s.ID,
-                     s.Ilce,
-                     s.Imalat,
-                     item.HakedisToplamTahakkuk,
-                     item.Programis.Sum(p => p.Uygulama),
-                     s.Imalat.Contains("1.") || s.Imalat.Contains("2.") || s.Imalat.Contains("BSK") ? 0 : s.Uygulama,
-                    double.IsNaN( (s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisToplamTahakkuk)) ? 0
-                    : (s.Uygulama / item.Programis.Sum(p => p.Uygulama) * item.HakedisToplamTahakkuk)
-                    + AsfaltDokumBedel(s.ID)
-                 )).ToList();
-
-                _toplamUygulamaList.AddRange(list);
-            }
-
-            var puremanetsGrouped = purEmanets.GroupBy(p => p.Ilce).Select(t => new FaaliyetRapor
-               (
-                    t.Key.Adi,
-                    t.Where(c => c.Ilce.Adi == t.Key.Adi).Count(),
-                    t.Where(t => t.Imalat.Isim.Contains("1.")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("2.")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("BSK")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Asfalt Bakım Onarım")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Kilitli Parke")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Stabilize")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Yol Onarım")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Menfez")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("İstinat Duvarı")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Köprü")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Reglaj")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Karla Mücadele")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Beton Yol")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Yeni Yol")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Spiral Boru")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("İçme Suyu, Kanalizasyon Hattı Yapım-Onarım Kazı Çalışması")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Tarımsal Sulama Hattı Yapım-Onarım Kazı Çalışması")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Kaya Tahkimat")).Sum(t => t.Miktar),
-                    t.Where(t => t.Imalat.Isim.Contains("Çevre Düzenleme İşleri")).Sum(t => t.Miktar),
-                    double.IsNaN(t.Sum(t => t.Tutar)) ? 0 :
-                    t.Sum(t => t.Tutar)
-                ));
-
-            var toplamUygulamaGrouped = _toplamUygulamaList.GroupBy(t => t.ilce).Select(t => new FaaliyetRapor
-                 (
-                    t.Key,
-                    t.Where(c => c.ilce == t.Key).Count(),
-                    t.Where(t => t.imalat.Contains("1.")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("2.")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("BSK")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("Asfalt Bakım Onarım")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("Kilitli Parke")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("Stabilize")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("Yol Onarım")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("Menfez")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("İstinat Duvarı")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("Köprü")).Sum(t => t.uygulama),
-             
-                    t.Where(t => t.imalat.Contains("Reglaj")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("Karla Mücadele")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("Beton Yol")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("Yeni Yol")).Sum(t => t.uygulama),
-
-                    t.Where(t => t.imalat.Contains("Spiral Boru")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("İçme Suyu, Kanalizasyon Hattı Yapım-Onarım Kazı Çalışması")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("Tarımsal Sulama Hattı Yapım-Onarım Kazı Çalışması")).Sum(t => t.uygulama),
-                    t.Where(t => t.imalat.Contains("Kaya Tahkimat")).Sum(t => t.uygulama),
-
-                    t.Where(t => t.imalat.Contains("Çevre Düzenleme İşleri")).Sum(t => t.uygulama),
-                    double.IsNaN(t.Sum(t => t.oransalTahakkuk)) ? 0 : 
-                    t.Sum(t => t.oransalTahakkuk)
-                 )).ToList();
-
-            toplamUygulamaGrouped = toplamUygulamaGrouped.Concat(puremanetsGrouped).ToList();
-
-            var onarimVeBsk = _dbContext.AsfaltDokums.Include(p => p.YatirimProgrami).Where(
+            var dokumler = _dbContext.AsfaltDokums.Include(p => p.YatirimProgrami).Where(
                       p => p.DokumBedeli != 0 && p.DokumTarihi.Year == yil && (p.YatirimProgrami.Imalat.Contains("BSK") || p.YatirimProgrami.Imalat.Contains("Asfalt Bakım Onarım")
                                                    || p.YatirimProgrami.Imalat.Contains("1.") || p.YatirimProgrami.Imalat.Contains("2.")))
-                      .GroupBy(p => new { ilce = p.YatirimProgrami.Ilce })                      
-                      .Select(t => new FaaliyetRapor
-                      (
-                          t.Key.ilce,
-                    t.Where(c => c.YatirimProgrami.Ilce == t.Key.ilce).Count(),
-                    t.Where(t => t.YatirimProgrami.Imalat.Contains("1.")).Sum(t => t.DokumMesafesi),
-                    t.Where(t => t.YatirimProgrami.Imalat.Contains("2.")).Sum(t => t.DokumMesafesi),
-                    t.Where(t => t.YatirimProgrami.Imalat.Contains("BSK")).Sum(t => t.DokumMesafesi),
-                    t.Where(t => t.YatirimProgrami.Imalat.Contains("Asfalt Bakım Onarım")).Sum(t => t.DokumMesafesi),
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
+                      .ToList();
 
-                    0,
-                    
-                    0,
-                    0,
-                    0,
+            var miktarlar = new Dictionary<(string Ilce, string Imalat), double>(); // ilçe + imalat -> miktar
+            var tutarlar = new Dictionary<string, double>();                         // ilçe -> Miktar (tl)
+            var adetler = new Dictionary<string, double>();                          // ilçe -> kayıt adedi
 
-                    0,
-                    0,
-                    0,
-                    0,
-
-                    0,
-                    
-                    t.Sum(t => t.DokumBedeli)
-                      )).ToList();
-
-            toplamUygulamaGrouped = toplamUygulamaGrouped.Concat(onarimVeBsk).ToList();
-
-            var finalList = toplamUygulamaGrouped.GroupBy(f => f.ilce).Select(f => new FaaliyetRapor(
-                f.Key,
-                f.Sum(i => i.isAdet),
-                f.Sum(i => i.kat1),
-                f.Sum(i => i.kat2),
-                f.Sum(i => i.bsk),
-                f.Sum(i => i.asfaltOnarim),
-                f.Sum(i => i.kilitliParke),
-                f.Sum(i => i.stabilize),
-                f.Sum(i => i.yolOnarim),
-                f.Sum(i => i.menfez),
-                f.Sum(i => i.istinat),
-                f.Sum(i => i.kopru),
-                f.Sum(i => i.reglaj),
-                f.Sum(i => i.kar),
-                f.Sum(i => i.beton),
-                f.Sum(i => i.yeniYol),
-                f.Sum(i => i.spiral),
-                f.Sum(i => i.icme),
-                f.Sum(i => i.tarim),
-                f.Sum(i => i.kaya),
-                f.Sum(i => i.diger),
-                f.Sum(i => i.miktar)
-                )).ToList();
-
-            var butunIl = finalList.GroupBy(f => 1).Select(f => new FaaliyetRapor(
-                "Tümü",
-                f.Sum(i => i.isAdet),
-                f.Sum(i => i.kat1),
-                f.Sum(i => i.kat2),
-                f.Sum(i => i.bsk),
-                f.Sum(i => i.asfaltOnarim),
-                f.Sum(i => i.kilitliParke),
-                f.Sum(i => i.stabilize),
-                f.Sum(i => i.yolOnarim),
-                f.Sum(i => i.menfez),
-                f.Sum(i => i.istinat),
-                f.Sum(i => i.kopru),
-                f.Sum(i => i.reglaj),
-                f.Sum(i => i.kar),
-                f.Sum(i => i.beton),
-                f.Sum(i => i.yeniYol),               
-                f.Sum(i => i.spiral),
-                f.Sum(i => i.icme),
-                f.Sum(i => i.tarim),
-                f.Sum(i => i.kaya),
-                f.Sum(i => i.diger),
-                f.Sum(i => i.miktar)
-                )).ToList();
-
-            // En alta tek satır: her imalat için bütün ilçelerde yapılan toplam iş sayısı
-            var isSayilari = IsSayilariniHesapla(yil, projeler, purEmanets);
-            var isSayisiSatiri = new FaaliyetRapor(
-                "Yapılan İş Sayısı",
-                0,
-                isSayilari[0], isSayilari[1], isSayilari[2], isSayilari[3], isSayilari[4], isSayilari[5],
-                isSayilari[6], isSayilari[7], isSayilari[8], isSayilari[9], isSayilari[10], isSayilari[11],
-                isSayilari[12], isSayilari[13], isSayilari[14], isSayilari[15], isSayilari[16], isSayilari[17],
-                isSayilari[18],
-                0);
-
-            finalList = finalList.Concat(butunIl).Append(isSayisiSatiri).ToList();
-
-            dataGridView1.DataSource = finalList;
-
-            // Son satır tam sayı biçiminde, kalın ve vurgulu görünür
-            var sonSatir = dataGridView1.Rows[dataGridView1.Rows.Count - 1];
-            for (int i = 1; i < sonSatir.Cells.Count; i++)
-                sonSatir.Cells[i].Style.Format = "N0";
-            sonSatir.Cells["IsAdet"].Style.Format = ";;"; // bu satırda adet boş görünsün
-            sonSatir.DefaultCellStyle.Font = new Font(dataGridView1.Font, FontStyle.Bold);
-            sonSatir.DefaultCellStyle.BackColor = Color.FromArgb(255, 248, 225);
-        }
-
-        private static string KoyAnahtari(string ilce, string koy, string yedek)
-        {
-            if (string.IsNullOrWhiteSpace(koy))
-                return yedek; // köy bilgisi girilmemişse kayıt tek başına sayılır
-            var tr = new System.Globalization.CultureInfo("tr-TR");
-            return (ilce ?? string.Empty).Trim().ToLower(tr) + "|" + koy.Trim().ToLower(tr);
-        }
-
-        /// <summary>
-        /// Sütun sırasıyla (1. Kat ... Çevre Düzenleme) her imalat için yapılan iş sayısı:
-        /// projeye eklenmiş ve durumu Uygulanıyor/Uygulandı olan yatırım programları ile püremanet kayıtlarının
-        /// iş yaptığı köyler (her köy bir kez).
-        /// </summary>
-        private double[] IsSayilariniHesapla(int yil, List<Proje> projeler, List<PurEmanet> purEmanets)
-        {
-            string[] imalatlar =
+            // Yatırım programları
+            foreach (var item in projeler)
             {
-                "1.", "2.", "BSK", "Asfalt Bakım Onarım", "Kilitli Parke", "Stabilize", "Yol Onarım", "Menfez",
-                "İstinat Duvarı", "Köprü", "Reglaj", "Karla Mücadele", "Beton Yol", "Yeni Yol", "Spiral Boru",
-                "İçme Suyu, Kanalizasyon Hattı Yapım-Onarım Kazı Çalışması",
-                "Tarımsal Sulama Hattı Yapım-Onarım Kazı Çalışması", "Kaya Tahkimat", "Çevre Düzenleme İşleri"
-            };
+                var projeToplamUygulama = item.Programis.Sum(p => p.Uygulama);
 
-            // Projeye eklenmiş, seçili yıla ait ve durumu Uygulanıyor veya Uygulandı olan programlar
-            var programlar = projeler.SelectMany(p => p.Programis).Distinct()
+                foreach (var s in item.Programis)
+                {
+                    var ilce = s.Ilce;
+                    if (string.IsNullOrWhiteSpace(ilce))
+                        continue;
+
+                    // Programın hakediş payı (+ varsa asfalt döküm bedeli)
+                    var pay = s.Uygulama / projeToplamUygulama * item.HakedisToplamTahakkuk;
+                    var tutar = double.IsNaN(pay) ? 0 : pay + AsfaltDokumBedel(s.ID);
+
+                    YolRapor.Ekle(tutarlar, ilce, tutar);
+                    YolRapor.Ekle(adetler, ilce, 1);
+
+                    if (s.Birim == YolRapor.Mudurluk && !string.IsNullOrWhiteSpace(s.Imalat))
+                    {
+                        // 1. Kat, 2. Kat ve BSK'da projedeki uygulama sayılmaz (yalnızca döküm mesafesi)
+                        var uygulama = DetayliProgramRaporu.AsfaltKatMi(s.Imalat) ? 0 : s.Uygulama;
+                        YolRapor.Ekle(miktarlar, (ilce, s.Imalat), uygulama);
+                    }
+                }
+            }
+
+            // Püremanet
+            foreach (var p in purEmanets)
+            {
+                var ilce = p.Ilce?.Adi;
+                if (string.IsNullOrWhiteSpace(ilce))
+                    continue;
+
+                YolRapor.Ekle(miktarlar, (ilce, p.Imalat.Isim), p.Miktar);
+                YolRapor.Ekle(tutarlar, ilce, YolRapor.Temiz(p.Tutar));
+                YolRapor.Ekle(adetler, ilce, 1);
+            }
+
+            // Asfalt döküm: mesafe imalat sütununa, bedel Miktar (tl) sütununa eklenir
+            foreach (var d in dokumler)
+            {
+                var ilce = d.YatirimProgrami?.Ilce;
+                if (string.IsNullOrWhiteSpace(ilce))
+                    continue;
+
+                YolRapor.Ekle(miktarlar, (ilce, d.YatirimProgrami.Imalat), d.DokumMesafesi);
+                YolRapor.Ekle(tutarlar, ilce, d.DokumBedeli);
+                YolRapor.Ekle(adetler, ilce, 1);
+            }
+
+            var imalatlar = YolRapor.SutunlariSirala(_dbContext, miktarlar.Keys.Select(k => k.Imalat));
+            var birimler = YolRapor.Birimler(_dbContext);
+            var ilceAdlari = adetler.Keys.OrderBy(a => a).ToList();
+
+            // Sütunlar: İlçe | Adet | imalatlar... | Miktar (tl)
+            dataGridView1.DataSource = null;
+            dataGridView1.Columns.Clear();
+            dataGridView1.Rows.Clear();
+            dataGridView1.Columns.Add("Ilce", "İlçe");
+            dataGridView1.Columns.Add("IsAdet", "Adet");
+            foreach (var imalat in imalatlar)
+            {
+                string baslik = birimler.TryGetValue(imalat, out var birim) ? $"{imalat} ({birim})" : imalat;
+                dataGridView1.Columns.Add(imalat, baslik);
+            }
+            dataGridView1.Columns.Add("Miktar", "Miktar (tl)");
+            for (int i = 1; i < dataGridView1.Columns.Count; i++)
+                dataGridView1.Columns[i].DefaultCellStyle.Format = "N2";
+
+            // İlçe satırları
+            foreach (var ilce in ilceAdlari)
+            {
+                var degerler = new object[dataGridView1.Columns.Count];
+                degerler[0] = ilce;
+                degerler[1] = adetler[ilce];
+                for (int i = 0; i < imalatlar.Count; i++)
+                    degerler[i + 2] = miktarlar.TryGetValue((ilce, imalatlar[i]), out var m) ? m : 0;
+                degerler[^1] = tutarlar.TryGetValue(ilce, out var t) ? YolRapor.Temiz(t) : 0;
+                dataGridView1.Rows.Add(degerler);
+            }
+
+            // "Tümü" satırı: bütün ilçelerin toplamı
+            var toplamlar = new object[dataGridView1.Columns.Count];
+            toplamlar[0] = "Tümü";
+            for (int c = 1; c < toplamlar.Length; c++)
+                toplamlar[c] = dataGridView1.Rows.Cast<DataGridViewRow>().Where(r => !r.IsNewRow).Sum(r => Convert.ToDouble(r.Cells[c].Value ?? 0));
+            int tumuIndex = dataGridView1.Rows.Add(toplamlar);
+            dataGridView1.Rows[tumuIndex].DefaultCellStyle.BackColor = Color.LightGray;
+            dataGridView1.Rows[tumuIndex].DefaultCellStyle.Font = new Font(dataGridView1.Font, FontStyle.Bold);
+
+            // En alta "Yapılan İş Sayısı": her imalat için iş yapılan köy sayısı (aynı köy 1 kayıt)
+            var isSayisiKayitlari = projeler.SelectMany(p => p.Programis).Distinct()
                 .Where(p => p.Yil == yil
-                    && (p.YatirimDurumu == YatirimDurumu.Uygulaniyor || p.YatirimDurumu == YatirimDurumu.Uygulandi))
+                    && (p.YatirimDurumu == YatirimDurumu.Uygulaniyor || p.YatirimDurumu == YatirimDurumu.Uygulandi)
+                    && p.Birim == YolRapor.Mudurluk)
+                .Select(p => new FaaliyetIsSayisi.Kayit(p.Imalat, p.Ilce, p.Koy, "program" + p.ID))
                 .ToList();
 
-            var sonuc = new double[imalatlar.Length];
-            for (int i = 0; i < imalatlar.Length; i++)
-            {
-                var ad = imalatlar[i];
+            isSayisiKayitlari.AddRange(_dbContext.PurEmanets
+                .Where(p => p.Tarih.Year == yil && p.Imalat.Mudurluk == YolRapor.Mudurluk)
+                .Select(p => new { Imalat = p.Imalat.Isim, Ilce = p.Ilce.Adi, Koy = p.Koy.Adi, p.ID })
+                .ToList()
+                .Select(p => new FaaliyetIsSayisi.Kayit(p.Imalat, p.Ilce, p.Koy, "puremanet" + p.ID)));
 
-                // Her köy 1 kayıt: aynı ilçedeki aynı köy, kaç program/püremanet olursa olsun bir kez sayılır
-                var koyler = programlar.Where(p => p.Imalat != null && p.Imalat.Contains(ad))
-                    .Select(p => KoyAnahtari(p.Ilce, p.Koy, "program" + p.ID))
-                    .Concat(purEmanets.Where(p => p.Imalat.Isim.Contains(ad))
-                        .Select(p => KoyAnahtari(p.Ilce?.Adi, p.Koy?.Adi, "puremanet" + p.ID)))
-                    .Distinct()
-                    .Count();
-
-                sonuc[i] = koyler;
-            }
-            return sonuc;
+            FaaliyetIsSayisi.SatirEkle(dataGridView1, isSayisiKayitlari, imalatlar, ilkImalatSutunu: 2);
         }
+
         private double AsfaltDokumBedel(int id)
         {
             var asfaltBedel = _dbContext.Database.SqlQuery<double>($"SELECT DokumBedeli as [VALUE] FROM AsfaltDokum WHERE YatirimProgramiID = {id}")
