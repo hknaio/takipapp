@@ -6,6 +6,11 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Uygulama adı: Görev Yöneticisi, Başlat menüsü ve dosya özelliklerinde görünür -->
+    <Product>Yatırım Takip</Product>
+    <AssemblyTitle>Yatırım Takip</AssemblyTitle>
+    <Description>Yatırım Takip</Description>
+    <Company>Elazığ İl Özel İdaresi</Company>
   </PropertyGroup>
 
   <ItemGroup>

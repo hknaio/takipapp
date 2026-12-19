@@ -290,7 +290,7 @@
             Font = new Font("Segoe UI", 12F);
             Margin = new Padding(4);
             Name = "AnaEkran";
-            Text = "Ana Ekran";
+            Text = "Yatırım Takip";
             WindowState = FormWindowState.Maximized;
             Load += AnaEkran_Load;
             panelLeft.ResumeLayout(false);
