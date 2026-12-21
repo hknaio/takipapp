@@ -7,6 +7,10 @@ using WinFormsApp1.Models;
 
 namespace WinFormsApp1
 {
+    // Listedeki satır: KayitVar=false ise o yıl ve kaynakta henüz yatırım programı kaydı yoktur.
+    // KayitVar gizlidir (Browsable=false), tabloya ek sütun olarak eklenmez; sütunlar eskisi gibi kalır.
+    internal record YatirimProgramSatiri(string Kaynak, int Yil, [property: Browsable(false)] bool KayitVar);
+
     public partial class YatirimTanimlama : Form
     {
         private AppDbContext? _dbContext;
@@ -15,6 +19,7 @@ namespace WinFormsApp1
         public YatirimTanimlama()
         {
             InitializeComponent();
+            dataGridView1.CellFormatting += dataGridView1_CellFormatting;
             openFileDialog1 = new OpenFileDialog()
             {
                 FileName = "Yatırım programı dosyası seç.",
@@ -37,9 +42,44 @@ namespace WinFormsApp1
             txtYil.Mask = "0000";
             _dbContext = new AppDbContext();
             _dbContext.YatirimProgramis.Distinct().Load();
-            var yatirimProgramlar = _dbContext.YatirimProgramis.Local
-                .Select(y => new { y.Kaynak,y.Yil }).Distinct().ToList();            
-            dataGridView1.DataSource =  yatirimProgramlar;
+            var mevcutlar = _dbContext.YatirimProgramis.Local
+                .Select(y => new { y.Kaynak, y.Yil }).Distinct().ToList();
+
+            var yatirimProgramlar = mevcutlar
+                .Select(m => new YatirimProgramSatiri(m.Kaynak, m.Yil, true))
+                .ToList();
+
+            // Kaydı henüz olmayan yıl/kaynak çiftleri de listelenir; böylece ilk kayıt veritabanına
+            // elle yazılmadan, Program Detay > Program Ekle ile eklenebilir. Kaynaklar sabittir.
+            var tr = new System.Globalization.CultureInfo("tr-TR");
+            var kaynaklar = cmbKaynak.Items.Cast<string>().ToList();
+            int bugun = DateTime.Now.Year;
+            int ilkYil = mevcutlar.Count > 0 ? Math.Min(mevcutlar.Min(m => m.Yil), bugun) : bugun;
+            int sonYil = Math.Max(mevcutlar.Count > 0 ? mevcutlar.Max(m => m.Yil) : bugun, bugun + 1);
+
+            for (int yil = ilkYil; yil <= sonYil; yil++)
+            {
+                foreach (var kaynak in kaynaklar)
+                {
+                    bool var = mevcutlar.Any(m => m.Yil == yil && string.Compare(m.Kaynak, kaynak, tr, System.Globalization.CompareOptions.IgnoreCase) == 0);
+                    if (!var)
+                        yatirimProgramlar.Add(new YatirimProgramSatiri(kaynak, yil, false));
+                }
+            }
+
+            dataGridView1.DataSource = yatirimProgramlar.OrderBy(p => p.Yil).ThenBy(p => p.Kaynak).ToList();
+        }
+
+        // Kaydı olmayan satırlar soluk ve italik görünür
+        private void dataGridView1_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+
+            if (dataGridView1.Rows[e.RowIndex].DataBoundItem is YatirimProgramSatiri satir && !satir.KayitVar)
+            {
+                e.CellStyle!.ForeColor = Color.Gray;
+                e.CellStyle.Font = new Font(dataGridView1.Font, FontStyle.Italic);
+            }
         }
 
         private void openFileDialog1_FileOk(object sender, CancelEventArgs e)
@@ -161,6 +201,8 @@ namespace WinFormsApp1
 
         private void dataGridView1_CellClick(object sender, DataGridViewCellEventArgs e)
         {
+            if (e.RowIndex < 0) return;
+
             var yil = dataGridView1.CurrentRow.Cells["Yil"].Value;
             var kaynak = dataGridView1.CurrentRow.Cells["Kaynak"].Value;
 
@@ -176,6 +218,12 @@ namespace WinFormsApp1
 
             if (e.ColumnIndex == dataGridView1.Columns[1].Index)
             {
+                if (dataGridView1.CurrentRow.DataBoundItem is YatirimProgramSatiri secili && !secili.KayitVar)
+                {
+                    MessageBox.Show("Bu yıl ve kaynakta silinecek kayıt yok.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
                 var yatirimProgramlar = _dbContext!.YatirimProgramis.Where(y => y.Yil == (int)yil && y.Kaynak == (string)kaynak);
 
                 try
