@@ -87,6 +87,8 @@
             // 
             // dataGridView1
             // 
+            dataGridView1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AllowUserToDeleteRows = false;
             dataGridView1.AllowUserToResizeColumns = false;
@@ -123,6 +125,7 @@
             // 
             // button2
             // 
+            button2.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             button2.Location = new Point(479, 606);
             button2.Name = "button2";
             button2.Size = new Size(121, 51);
@@ -133,6 +136,7 @@
             // 
             // button3
             // 
+            button3.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             button3.Location = new Point(627, 606);
             button3.Name = "button3";
             button3.Size = new Size(121, 51);
@@ -258,6 +262,7 @@
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1392, 669);
+            MinimumSize = new Size(900, 560);
             Controls.Add(button3);
             Controls.Add(button2);
             Controls.Add(button1);
