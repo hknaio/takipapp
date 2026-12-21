@@ -126,6 +126,13 @@ namespace WinFormsApp1
             dataGridView1.Columns["ID"].DisplayIndex = 10;
             dataGridView1.Columns["GeciciKabulTarihi"].DefaultCellStyle.Format = "dd'/'MM'/'yyyy";
             dataGridView1.Columns["KesinKabulTarihi"].DefaultCellStyle.Format = "dd'/'MM'/'yyyy";
+
+            // Para sütunları: binlik ayraçlı, 2 ondalıklı (örn. 1.000.000,89), sağa hizalı
+            foreach (var sutun in new[] { "YaklasikMaliyet", "SozlesmeBedeli" })
+            {
+                dataGridView1.Columns[sutun].DefaultCellStyle.Format = "N2";
+                dataGridView1.Columns[sutun].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
         }
 
         private void dataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
