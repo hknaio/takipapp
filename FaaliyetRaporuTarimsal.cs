@@ -17,6 +17,7 @@ namespace WinFormsApp1
         public FaaliyetRaporuTarimsal()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.ExcelButonu.Stil(button1);
             YatirimTakip.Helpers.ProjeYilFiltresi.Doldur(cmbYil);
             YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }

@@ -15,6 +15,7 @@ namespace WinFormsApp1
         public FaaliyetRaporuKoyGenel()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.ExcelButonu.Stil(button1);
             YatirimTakip.Helpers.ProjeYilFiltresi.Doldur(cmbYil);
             YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }

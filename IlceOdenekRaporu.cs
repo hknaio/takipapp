@@ -20,6 +20,7 @@ namespace WinFormsApp1
         public IlceOdenekRaporu()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.ExcelButonu.Stil(btnExcel);
             YatirimTakip.Helpers.ProjeYilFiltresi.Doldur(cmbYil);
             YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }
