@@ -11,6 +11,7 @@ namespace WinFormsApp1
         public UCAsfaltDokum(string asfalt)
         {
             InitializeComponent();
+            YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
             _asfalt = asfalt;
         }
 

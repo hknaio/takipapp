@@ -14,6 +14,7 @@ namespace WinFormsApp1
         public ProgramlarSec(object parent, User user)
         {
             InitializeComponent();
+            YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
             _parent = parent;
             _user = user;
         }
