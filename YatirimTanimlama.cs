@@ -14,7 +14,9 @@ namespace WinFormsApp1
     public partial class YatirimTanimlama : Form
     {
         private AppDbContext? _dbContext;
-        private Button selectButton;
+        private List<YatirimProgramSatiri> _tumSatirlar = new();
+        private bool _filtreDoluyor;
+        private const string Tumu = "Tümü";
         private OpenFileDialog openFileDialog1;
         public YatirimTanimlama()
         {
@@ -27,14 +29,16 @@ namespace WinFormsApp1
                 Title = "Excel dosyası seç"
             };
 
-            selectButton = new Button()
+            // Filtreler değişince liste hemen güncellenir
+            cmbFiltreYil.SelectedIndexChanged += (_, _) => FiltreUygula();
+            cmbFiltreKaynak.SelectedIndexChanged += (_, _) => FiltreUygula();
+            btnFiltreTemizle.Click += (_, _) =>
             {
-                Size = new Size(200, 40),
-                Location = new Point(15, 15),
-                Text = "Yatırım Dosyası Seç"
+                cmbFiltreYil.SelectedIndex = 0;
+                cmbFiltreKaynak.SelectedIndex = 0;
             };
-            selectButton.Click += new EventHandler(selectButton_Click);
-            Controls.Add(selectButton);
+
+            YatirimTakip.Helpers.GetirButonu.Stil(btnEkle);
         }
 
         private void YatirimTanimlama_Load(object sender, EventArgs e)
@@ -67,7 +71,40 @@ namespace WinFormsApp1
                 }
             }
 
-            dataGridView1.DataSource = yatirimProgramlar.OrderBy(p => p.Yil).ThenBy(p => p.Kaynak).ToList();
+            _tumSatirlar = yatirimProgramlar.OrderBy(p => p.Yil).ThenBy(p => p.Kaynak).ToList();
+
+            // Filtre listeleri doldurulur; ekran yeniden yüklenirse seçili filtreler korunur
+            string seciliYil = cmbFiltreYil.Text, seciliKaynak = cmbFiltreKaynak.Text;
+            _filtreDoluyor = true;
+            cmbFiltreYil.Items.Clear();
+            cmbFiltreYil.Items.Add(Tumu);
+            foreach (var y in _tumSatirlar.Select(p => p.Yil).Distinct().OrderByDescending(y => y))
+                cmbFiltreYil.Items.Add(y.ToString());
+            cmbFiltreKaynak.Items.Clear();
+            cmbFiltreKaynak.Items.Add(Tumu);
+            foreach (var k in _tumSatirlar.Select(p => p.Kaynak).Distinct().OrderBy(k => k))
+                cmbFiltreKaynak.Items.Add(k);
+            cmbFiltreYil.SelectedItem = cmbFiltreYil.Items.Contains(seciliYil) ? seciliYil : Tumu;
+            cmbFiltreKaynak.SelectedItem = cmbFiltreKaynak.Items.Contains(seciliKaynak) ? seciliKaynak : Tumu;
+            _filtreDoluyor = false;
+
+            FiltreUygula();
+        }
+
+        private void FiltreUygula()
+        {
+            if (_filtreDoluyor) return;
+
+            var tr = new System.Globalization.CultureInfo("tr-TR");
+            IEnumerable<YatirimProgramSatiri> liste = _tumSatirlar;
+
+            if (int.TryParse(cmbFiltreYil.Text, out int yil))
+                liste = liste.Where(p => p.Yil == yil);
+
+            if (cmbFiltreKaynak.Text != Tumu && cmbFiltreKaynak.Text != string.Empty)
+                liste = liste.Where(p => string.Compare(p.Kaynak, cmbFiltreKaynak.Text, tr, System.Globalization.CompareOptions.IgnoreCase) == 0);
+
+            dataGridView1.DataSource = liste.ToList();
         }
 
         // Kaydı olmayan satırlar soluk ve italik görünür
@@ -180,14 +217,8 @@ namespace WinFormsApp1
 
         private void ClearTexts()
         {
-            foreach (Control c in this.Controls)
-            {
-                if (c is TextBox or MaskedTextBox or ComboBox)
-                {
-                    c.Text = string.Empty;
-                }
-            }
-
+            txtYil.Text = string.Empty;
+            cmbKaynak.SelectedIndex = -1;
             label1.Text = "-";
         }
 
