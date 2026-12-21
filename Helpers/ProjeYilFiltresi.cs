@@ -22,6 +22,28 @@ namespace YatirimTakip.Helpers
             cmbYil.SelectedItem = yillar.Contains(secili) ? secili : DateTime.Now.Year;
         }
 
+        /// <summary>
+        /// Raporlar ve diğer ekranlar için: kendi kısa ömürlü bağlantısıyla yıllar doldurulur.
+        /// Tasarım zamanında çalışmaz; veritabanına ulaşılamazsa sabit bir yıl aralığı gösterilir.
+        /// </summary>
+        public static void Doldur(ComboBox cmbYil)
+        {
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
+                return;
+
+            try
+            {
+                using var db = new AppDbContext();
+                Doldur(cmbYil, db);
+            }
+            catch
+            {
+                cmbYil.DropDownStyle = ComboBoxStyle.DropDownList;
+                cmbYil.DataSource = Enumerable.Range(DateTime.Now.Year - 2, 8).Reverse().ToList();
+                cmbYil.SelectedItem = DateTime.Now.Year;
+            }
+        }
+
         public static int Yil(ComboBox cmbYil) => cmbYil.SelectedItem is int y ? y : DateTime.Now.Year;
     }
 }

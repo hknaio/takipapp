@@ -12,6 +12,7 @@ namespace WinFormsApp1
         public FaaliyetRaporu()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.ProjeYilFiltresi.Doldur(cmbYil);
             YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }
 

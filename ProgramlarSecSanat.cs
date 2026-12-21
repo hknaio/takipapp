@@ -14,6 +14,7 @@ namespace WinFormsApp1
         public ProgramlarSecSanat(object parent, User user)
         {
             InitializeComponent();
+            YatirimTakip.Helpers.ProjeYilFiltresi.Doldur(cmbYil);
             YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
             _parent = parent;
             _user = user;

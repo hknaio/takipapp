@@ -11,6 +11,7 @@ namespace WinFormsApp1
         public RprButceSu()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.ProjeYilFiltresi.Doldur(cmbYil);
             YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }
 

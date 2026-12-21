@@ -40,6 +40,7 @@ namespace WinFormsApp1
         public DetayliProgramRaporu()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.ProjeYilFiltresi.Doldur(cmbYil);
             YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }
 
