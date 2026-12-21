@@ -39,7 +39,10 @@ namespace WinFormsApp1
             cmbOperator.DataSource = operators;
             cmbOperator.DisplayMember = "IsimSoyisim"; cmbOperator.Invalidate();
 
-            var talepEdens = users.Where(u => u.Birim == _user.Birim).ToList();
+            // Bu ekran hem Destek Hizmetler hem Kültür ve Sosyal İşler için kullanılır;
+            // giriş yapan kullanıcının birimi hangisi olursa olsun iki birimin personeli de listelenir
+            string[] destekBirimleri = { "Destek Hizmetler", "Kültür ve Sosyal İşler" };
+            var talepEdens = users.Where(u => u.Birim != null && destekBirimleri.Contains(u.Birim.Trim())).ToList();
             talepEdens.Add(new User { Isim = "-", Soyisim = "-" });
             cmbTalepEden.DataSource = talepEdens;
             cmbTalepEden.DisplayMember = "IsimSoyisim"; cmbTalepEden.Invalidate();
