@@ -10,6 +10,7 @@ namespace YatirimTakip
         public RprBilgiNotu()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }
         private void RprBilgiNotu_Load(object sender, EventArgs e)
         {

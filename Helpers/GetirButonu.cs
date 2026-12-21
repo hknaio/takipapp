@@ -10,6 +10,19 @@ namespace YatirimTakip.Helpers
         private static readonly Color Bordo = ColorTranslator.FromHtml("#7A1F2E");
         private static readonly Color BordoKoyu = ColorTranslator.FromHtml("#5E1722");
 
+        /// <summary>Yalnızca görünümü ve imleci düzenler; boyut ve konuma dokunmaz.</summary>
+        public static void Stil(Button btn)
+        {
+            btn.FlatStyle = FlatStyle.Flat;
+            btn.FlatAppearance.BorderSize = 0;
+            btn.BackColor = Bordo;
+            btn.ForeColor = Color.White;
+            btn.Font = new Font(btn.Font, FontStyle.Bold);
+            btn.Cursor = Cursors.Hand;
+            btn.FlatAppearance.MouseOverBackColor = BordoKoyu;
+            btn.FlatAppearance.MouseDownBackColor = BordoKoyu;
+        }
+
         public static void Uygula(Button btn, params ComboBox[] filtreKutulari)
         {
             btn.FlatStyle = FlatStyle.Flat;

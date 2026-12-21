@@ -11,6 +11,7 @@ namespace WinFormsApp1
         public RprButceSu()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }
 
         private void RprButceSu_Load(object sender, EventArgs e)

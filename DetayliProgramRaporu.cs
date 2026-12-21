@@ -40,6 +40,7 @@ namespace WinFormsApp1
         public DetayliProgramRaporu()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }
 
         private void DetayliProgramRaporu_Load(object sender, EventArgs e)

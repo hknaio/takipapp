@@ -16,6 +16,7 @@ namespace WinFormsApp1
         {
             _dbContext = new AppDbContext();
             InitializeComponent();
+            YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
             _user = user;
         }
 

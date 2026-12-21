@@ -12,6 +12,7 @@ namespace WinFormsApp1
         {
             _dbContext = new AppDbContext();
             InitializeComponent();
+            YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }
 
         private void btnGetir_Click(object sender, EventArgs e)

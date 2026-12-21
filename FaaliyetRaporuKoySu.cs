@@ -12,6 +12,7 @@ namespace WinFormsApp1
         public FaaliyetRaporuKoySu()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }
 
         private void FaaliyetRaporuKoySu_Load(object sender, EventArgs e)

@@ -15,6 +15,7 @@ namespace WinFormsApp1
         public UCPurEmanet(User user)
         {
             InitializeComponent();
+            YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
             _user = user;
         }
 

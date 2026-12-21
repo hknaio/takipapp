@@ -20,6 +20,7 @@ namespace WinFormsApp1
         public IlceOdenekRaporu()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }
 
         private void IlceOdenekRaporu_Load(object sender, EventArgs e)

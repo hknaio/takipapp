@@ -14,6 +14,7 @@ namespace YatirimTakip
         public RprIlceYatirimIcmal()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }
 
         private void RprIlceYatirimIcmal_Load(object sender, EventArgs e)

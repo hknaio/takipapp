@@ -14,6 +14,7 @@ namespace YatirimTakip
         public PuremanetRapor()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }
 
         private void PuremanetRapor_Load(object sender, EventArgs e)

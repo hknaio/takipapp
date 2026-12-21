@@ -11,6 +11,7 @@ namespace WinFormsApp1
         public FaaliyetRaporuKoyTarimsal()
         {
             InitializeComponent();
+            YatirimTakip.Helpers.GetirButonu.Stil(btnGetir);
         }
 
         private void FaaliyetRaporuKoyTarimsal_Load(object sender, EventArgs e)
