@@ -45,13 +45,17 @@ namespace WinFormsApp1
             cmbIlce.DataSource = ilceList;
             cmbIlce.DisplayMember = "Adi"; cmbIlce.Invalidate();
 
+            // Yıl filtresi: yatırım programlarındaki yıllar, açılışta güncel yıl seçili
+            ProjeYilFiltresi.Doldur(cmbYil, _dbContext);
+
             dataGridView1.AutoGenerateColumns = false;
             dataGridView1.Columns[9].DefaultCellStyle.Format = "N2";
             dataGridView1.Columns[10].DefaultCellStyle.Format = "N2";
 
 
 
-            var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Birim == "Yol ve Ulaşım Hizmetleri")).ToList();
+            var yil = ProjeYilFiltresi.Yil(cmbYil);
+            var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Yil == yil && p.Birim == "Yol ve Ulaşım Hizmetleri")).ToList();
 
             dataGridView1.DataSource = projesFilter;
 
@@ -97,7 +101,8 @@ namespace WinFormsApp1
 
                         _dbContext.SaveChanges();
 
-                        var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Birim == "Yol ve Ulaşım Hizmetleri")).ToList();
+                        var yil = ProjeYilFiltresi.Yil(cmbYil);
+                        var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Yil == yil && p.Birim == "Yol ve Ulaşım Hizmetleri")).ToList();
 
                         dataGridView1.DataSource = projesFilter;
 
@@ -143,7 +148,8 @@ namespace WinFormsApp1
         {
             if (cmbIlce.Text != string.Empty)
             {
-                var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Birim == "Yol ve Ulaşım Hizmetleri")).ToList();
+                var yil = ProjeYilFiltresi.Yil(cmbYil);
+                var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Yil == yil && p.Birim == "Yol ve Ulaşım Hizmetleri")).ToList();
                 dataGridView1.DataSource = projesFilter;
             }
 

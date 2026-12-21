@@ -46,6 +46,8 @@
             Uygulama = new DataGridViewButtonColumn();
             ID = new DataGridViewTextBoxColumn();
             label2 = new Label();
+            lblYil = new Label();
+            cmbYil = new ComboBox();
             cmbIlce = new ComboBox();
             btnGetir = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
@@ -216,6 +218,24 @@
             label2.TabIndex = 54;
             label2.Text = "İlçe : ";
             // 
+            // lblYil
+            // 
+            lblYil.AutoSize = true;
+            lblYil.Location = new Point(871, 22);
+            lblYil.Name = "lblYil";
+            lblYil.Size = new Size(52, 25);
+            lblYil.TabIndex = 60;
+            lblYil.Text = "Yıl : ";
+            // 
+            // cmbYil
+            // 
+            cmbYil.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbYil.FormattingEnabled = true;
+            cmbYil.Location = new Point(925, 19);
+            cmbYil.Name = "cmbYil";
+            cmbYil.Size = new Size(110, 33);
+            cmbYil.TabIndex = 61;
+            // 
             // cmbIlce
             // 
             cmbIlce.FormattingEnabled = true;
@@ -227,7 +247,7 @@
             // 
             // btnGetir
             // 
-            btnGetir.Location = new Point(910, 14);
+            btnGetir.Location = new Point(1055, 14);
             btnGetir.Name = "btnGetir";
             btnGetir.Size = new Size(179, 41);
             btnGetir.TabIndex = 56;
@@ -245,6 +265,8 @@
             Controls.Add(btnGetir);
             Controls.Add(label2);
             Controls.Add(cmbIlce);
+            Controls.Add(cmbYil);
+            Controls.Add(lblYil);
             Controls.Add(dataGridView1);
             Controls.Add(btnNewProject);
             Name = "UCProje";
@@ -272,6 +294,8 @@
         private DataGridViewTextBoxColumn ID;
         private Label label2;
         private ComboBox cmbIlce;
+        private ComboBox cmbYil;
+        private Label lblYil;
         private Button btnGetir;
     }
 }

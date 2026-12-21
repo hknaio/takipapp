@@ -47,7 +47,11 @@ namespace WinFormsApp1
             cmbIlce.DataSource = ilceList;
             cmbIlce.DisplayMember = "Adi"; cmbIlce.Invalidate();
 
-            var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Imalat.Contains("Menfez"))).ToList();
+            // Yıl filtresi: yatırım programlarındaki yıllar, açılışta güncel yıl seçili
+            ProjeYilFiltresi.Doldur(cmbYil, _dbContext);
+
+            var yil = ProjeYilFiltresi.Yil(cmbYil);
+            var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Yil == yil && p.Imalat.Contains("Menfez"))).ToList();
 
             dataGridView1.DataSource = projesFilter;
 
@@ -119,6 +123,18 @@ namespace WinFormsApp1
             dataGridView1.Columns["ID"].DisplayIndex = 10;
             dataGridView1.Columns["GeciciKabulTarihi"].DefaultCellStyle.Format = "dd'/'MM'/'yyyy";
             dataGridView1.Columns["KesinKabulTarihi"].DefaultCellStyle.Format = "dd'/'MM'/'yyyy";
+        }
+
+        private void btnGetir_Click(object sender, EventArgs e)
+        {
+            if (cmbIlce.Text != string.Empty)
+            {
+                var yil = ProjeYilFiltresi.Yil(cmbYil);
+                var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Yil == yil && p.Imalat.Contains("Menfez"))).ToList();
+                dataGridView1.DataSource = projesFilter;
+            }
+
+            cmbIlce.Focus();
         }
 
         private void dataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)

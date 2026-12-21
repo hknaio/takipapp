@@ -46,7 +46,11 @@ namespace WinFormsApp1
 
             cmbIlce.DataSource = ilceList;
             cmbIlce.DisplayMember = "Adi"; cmbIlce.Invalidate();
-            var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Birim == "Tarımsal Hizmetler")).ToList();
+
+            // Yıl filtresi: yatırım programlarındaki yıllar, açılışta güncel yıl seçili
+            ProjeYilFiltresi.Doldur(cmbYil, _dbContext);
+            var yil = ProjeYilFiltresi.Yil(cmbYil);
+            var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Yil == yil && p.Birim == "Tarımsal Hizmetler")).ToList();
 
             dataGridView1.DataSource = projesFilter;
 
@@ -136,7 +140,8 @@ namespace WinFormsApp1
         {
             if (cmbIlce.Text != string.Empty)
             {
-                var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Birim == "Tarımsal Hizmetler")).ToList();
+                var yil = ProjeYilFiltresi.Yil(cmbYil);
+                var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Yil == yil && p.Birim == "Tarımsal Hizmetler")).ToList();
                 dataGridView1.DataSource = projesFilter;
             }
 
