@@ -49,6 +49,7 @@ namespace WinFormsApp1
 
             // Yıl filtresi: yatırım programlarındaki yıllar, açılışta güncel yıl seçili
             ProjeYilFiltresi.Doldur(cmbYil, _dbContext);
+            GetirButonu.Uygula(btnGetir, cmbIlce, cmbYil);
 
             var yil = ProjeYilFiltresi.Yil(cmbYil);
             var projesFilter = _dbContext.Projes.Include(p => p.Programis).Where(p => p.Programis.Any(p => p.Ilce == cmbIlce.Text && p.Yil == yil && p.Imalat.Contains("Menfez"))).ToList();

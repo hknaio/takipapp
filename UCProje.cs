@@ -47,6 +47,7 @@ namespace WinFormsApp1
 
             // Yıl filtresi: yatırım programlarındaki yıllar, açılışta güncel yıl seçili
             ProjeYilFiltresi.Doldur(cmbYil, _dbContext);
+            GetirButonu.Uygula(btnGetir, cmbIlce, cmbYil);
 
             dataGridView1.AutoGenerateColumns = false;
             dataGridView1.Columns[9].DefaultCellStyle.Format = "N2";
