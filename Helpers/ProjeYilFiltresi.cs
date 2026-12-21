@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using WinFormsApp1.Data;
 
 namespace YatirimTakip.Helpers
